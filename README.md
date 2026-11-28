@@ -1,24 +1,47 @@
-# MobiusTopology — final proof sources
+# Möbius Ladder 3-Cut Complexes
 
-For every natural number n ≥ 4, the realization of the 3-cut complex of the Möbius ladder on 2n vertices is homotopy equivalent to a wedge of 2n² − 8n + 1 standard spheres of dimension 2n − 4.
+**The Homotopy Type and Integral Homology of 3-Cut Complexes of Möbius Ladder Graphs** — Murad Abdullayev.
 
-Main theorem: `MobiusTopology.StageC.mobiusCut3_homotopy_type`.
-Explicit equivalence: `MobiusTopology.StageC.mobiusCut3HomotopyEquiv`.
+For every integer n ≥ 4, the geometric realization of the 3-cut complex of the Möbius ladder on 2n vertices is homotopy equivalent to a wedge of 2n² − 8n + 1 spheres of dimension 2n − 4. Its reduced integral homology is free of this rank in that degree and zero otherwise.
 
-## Verification
+## Research materials
 
-This source archive preserves the supplied proof modules. The root import was updated and three numbered duplicate source files removed. The original historical file is retained in `original/` for reference.
+- [Mathematical proof and preprint](main.pdf) ([LaTeX](main.tex))
+- [Lean main theorem](MobiusTopology/StageC_C7_FinalTheorem.lean)
+- [Independent challenge](Challenge.lean), [solution](Solution.lean), [Comparator configuration](comparator.json), [formalization manifest](formalization.yaml)
+- [Applications and further mathematical results](applications/potential_applications.pdf) ([LaTeX](applications/potential_applications.tex))
+- [Reference experiment](applications/verify_applications.py) and [results](applications/benchmark_results.txt)
+- [General criterion certificate tests](applications/verify_general_criterion.py) and [results](applications/general_results.txt)
 
-The supplied `lean-toolchain` specifies `leanprover/lean4:v4.36.0-rc2`. The original archive did not include Lake configuration or the mathlib dependency manifest. To reproduce the build, use the exact `lakefile.lean` or `lakefile.toml` and `lake-manifest.json` from the original working project; do not substitute an unverified mathlib revision.
+## Machine verification
 
-From that working project root:
+The main declaration is `MobiusTopology.StageC.principia_mobius_cut3`. The independent Challenge imports only mathlib; its statement placeholder is not used by the Solution. The reported transitive axiom set of the Solution is `propext`, `Classical.choice`, `Quot.sound` (no `sorryAx`).
+
+The independent Comparator passed locally and in [GitHub Actions](https://github.com/AntonChigurr/MobiusTopology/actions/runs/46119856873) at commit `642b149`, and Principia displayed a passing repository CI result for that commit. [Comparator workflow](.github/workflows/comparator.yml). The separate hosted runner was not checked. The verified declaration is the main homotopy equivalence; the homology corollaries and additional applications results are not separate verified declarations.
+
+### Reproduce (Linux with bubblewrap and elan installed)
+
+The repository pins Lean v4.36.0-rc2 and the mathlib revision in its Lake manifest. Do not run `lake update` when reproducing the recorded build.
 
 ```sh
-lake build MobiusTopology.StageC_C7_FinalTheorem
-lake build MobiusTopology
-lake build
+lake exe cache get
+lake build Challenge
+lake build Solution
+set -o pipefail
+lake comparator --config comparator.json 2>&1 | tee comparator-report.txt
 ```
 
-In the final theorem module the existing `#print axioms` commands should report only `propext`, `Classical.choice`, and `Quot.sound`. The user's supplied screenshots report those three axioms for the main theorem and each of its topological bridges. The updated root and clean archive have not been rebuilt independently in the audit environment, which lacks Lean.
+Expected final output: `Lean default kernel accepts the solution` and `Your solution is okay!`.
 
-This archive is a source bundle, not yet a standalone reproducible Lake project. Include the exact Lake configuration and manifest before distributing as a fully reproducible release.
+### Reproduce the finite experiments
+
+```sh
+python3 applications/verify_applications.py
+python3 applications/verify_general_criterion.py
+```
+
+The experiments are supplementary checks, not a proof for all parameters. No measured runtime improvement or physical application is claimed. The companion note's extensions are not yet formalized in Lean, and exhaustive priority and independent human peer review remain outstanding.
+
+## Authorship
+
+Murad Abdullayev is the author of the principal mathematical proof. OpenAI ChatGPT (GPT-6.2) assisted in Lean implementation, debugging, exposition, and drafting the companion analysis and reference experiments. See the manuscripts for scope and acknowledgements.

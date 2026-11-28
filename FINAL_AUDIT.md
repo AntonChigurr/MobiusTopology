@@ -1,0 +1,9 @@
+# Final editorial and mathematical audit — 28 November 2026
+
+- Main manuscript: verification scope updated to reflect independent Challenge and passing GitHub CI at 642b149. Mathematical proof unchanged. No Lean or workflow files modified.
+- Companion note: checked invariant formulas, face counts, complexity qualifications, dual free-pair argument, rooted-tree collapse order and quotient identification. The girth-five proof uses unique common neighbors and absence of 4-cycles. No issue requiring a change of theorem was found in this review.
+- Re-executed Möbius ladder tests for n=4–8, including F2 homology for n=4–6; all passed. New exhaustive finite certificate tests for eligible labeled graphs on 5 and 6 vertices and Petersen passed.
+- Corrected wording about the implementation: it constructs the dual by complementation, not a separate direct generator. The quadratic certificate algorithm is a proposed implementation bound, not the runtime of the reference script.
+- Literature: confirmed Bayer et al. journal records (DOIs 10.1137/23M1569034 and 10.1137/24M1676077), Björner–Tancer arXiv:0710.1172 and related Agarwal–Basak record. Existing work covers trees and cycles; the extension is not presented as a priority claim. Full current-version text of Agarwal–Basak was not retrievable in this audit; exact open-problem numbering and exhaustive novelty are not certified.
+- Prior machine verification is based on supplied successful logs and Principia screenshot, not an independent rerun of Lean here. New supplementary results have not passed Comparator and no independent human review is claimed.
+- Publication: check all five Stage Links and access rights, save protected version, verify final repository CI status. Exposition remains the author's video task. The cover is a schematic illustration of a wedge, not a literal embedding or count of spheres.

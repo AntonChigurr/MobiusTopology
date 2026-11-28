@@ -1,0 +1,3 @@
+m=5: 303 eligible labeled graphs, all certificates PASS
+m=6: 3424 eligible labeled graphs, all certificates PASS
+Petersen: r=6; certificate PASS

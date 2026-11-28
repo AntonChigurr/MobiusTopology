@@ -1,0 +1,240 @@
+\documentclass[11pt,a4paper]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,booktabs}
+\usepackage[hidelinks]{hyperref}
+\usepackage[margin=28mm]{geometry}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\K}{K_n}
+\newcommand{\D}{D_n}
+\newcommand{\abs}[1]{\lvert#1\rvert}
+\newcommand{\real}[1]{\lvert#1\rvert}
+\newcommand{\faces}{\mathcal F}
+\title[Applications of M\"obius ladder cut complexes]{Computational and Theoretical Applications of the Homotopy Classification of M\"obius Ladder 3-Cut Complexes}
+\author{Murad Abdullayev}
+\date{28 November 2026}
+\begin{document}
+\begin{abstract}
+The homotopy classification of the $3$-cut complex of a M\"obius ladder gives an exact family of high-dimensional spaces with free integral homology concentrated in a single positive degree. This companion note derives explicit face numbers, compression estimates, cohomological consequences and a reproducible computational benchmark from that classification. It also isolates a sufficient graph-dual reduction criterion and proves its applicability to graphs of girth at least five. A separate discussion identifies the limits of the method, including higher cut complexes, symmetry and persistent invariants. No physical or industrial application, experimental speedup or new machine-verified theorem is claimed without evidence.
+\end{abstract}
+\maketitle
+
+\section{Scope and mathematical input}
+Cut complexes encode disconnected induced vertex sets in a graph. Their topology is investigated in \cite{Bayer,BayerII}; the principal result used here is the companion manuscript \cite{Main}. This note treats applications within mathematics and computation rather than asserting an unsupported connection to physical networks. In particular a $3$-cut complex is not the complex of sets whose deletion disconnects a network.
+
+Let $V=\Z/(2n)$, $n\ge4$, and let $M_{2n}$ be the simple graph with adjacency $y-x\in\{1,-1,n\}$. Set $m=2n$, $d=m-4$ and
+\[
+ K_n=\Delta_3(M_{2n})=\{S\subseteq V:\exists T\subseteq V\setminus S,\ |T|=3,\ M_{2n}[T]\text{ disconnected}\}.
+\]
+For a complex $K$ on the fixed ground set $V$, its combinatorial Alexander dual is $K^*=\{S\subseteq V:V\setminus S\notin K\}$. The following facts are inputs from \cite{Main}:
+\begin{enumerate}
+\item $D_n=K_n^*$ has every vertex and edge, $6n$ three-element faces and $n$ four-element faces, with no larger faces.
+\item A specified sequence of $n$ triangle--tetrahedron and $5n$ edge--triangle elementary collapses reduces $D_n$ to a connected graph $H_n$ with $m$ vertices and $\binom m2-5n$ edges.
+\item Dual elementary expansions followed by a two-phase collapse yield a cone with $r=2n^2-8n+1$ additional $d$-simplices attached along their full boundaries. Its quotient by the cone is a wedge of $r$ spheres.
+\end{enumerate}
+Consequently the principal theorem is
+\begin{equation}\label{eq:main}
+\real{K_n}\simeq\bigvee_{j=1}^{r} S^d,\qquad r=2n^2-8n+1,\quad d=2n-4.
+\end{equation}
+The following sections distinguish consequences of this theorem, general sufficient conditions proved here, and proposed future investigations. The formal project checks the homotopy equivalence in \eqref{eq:main}; the additional propositions of this note are mathematical arguments, not separately machine-verified declarations.
+
+\section{Exact invariants and reusable algebraic data}
+\subsection{Integral and field-valued homology}
+\begin{proposition}\label{prop:homology}
+For any abelian coefficient group $A$,
+\[
+\widetilde H_i(K_n;A)\cong\begin{cases}A^{\oplus r}&i=d,\\0&i\ne d.\end{cases}
+\]
+In particular there is no integral torsion, and the Betti numbers over every field are identical. The unreduced Poincar\'e polynomial is $1+rt^d$ and $\chi(K_n)=1+r$.
+\end{proposition}
+\begin{proof}
+The finite wedge in \eqref{eq:main} has a CW structure with one zero-cell and $r$ cells of dimension $d\ge4$, and no other cells. Its cellular differential is zero. Taking coefficients in $A$ gives the assertion. Homotopy invariance transfers the result to $K_n$. The dimension $d$ is even, giving the Euler characteristic formula.
+\end{proof}
+The statement gives an exact oracle for integer and finite-field homology implementations. A program returning nonzero torsion, a nonzero intermediate Betti number or different ranks over different fields is incorrect for this family, assuming its input encodes the specified complex. Agreement with the oracle is necessary but not sufficient for general software correctness.
+
+\subsection{Connectivity and the cohomology ring}
+\begin{corollary}
+The space $\real{K_n}$ is $(d-1)$-connected and $\pi_d(\real{K_n})\cong\Z^r$. Its integral cohomology ring is $\Z\oplus\Z^r[-d]$ with every product of two positive-degree elements zero, where $[-d]$ denotes placement in degree $d$.
+\end{corollary}
+\begin{proof}
+Cellular approximation applied to the wedge shows that every map from a sphere of dimension less than $d$ is null-homotopic. The Hurewicz theorem gives the assertion in degree $d$. The universal coefficient theorem gives cohomology concentrated in degrees $0,d$, and the product of two degree-$d$ classes has degree $2d$, where cohomology vanishes. The unit is the class in degree zero.
+\end{proof}
+These consequences provide tests beyond an Euler characteristic calculation. They do not imply that arbitrary spaces with the same Betti numbers are homotopy equivalent. The homotopy theorem, rather than homology alone, is the reason connectivity follows here.
+
+\subsection{A basis indexed by non-tree edges}
+Fix the rooted spanning tree $T$ in the companion proof, with root $a=n$. The surviving critical simplices are indexed by $e\in E(H_n)\setminus E(T)$, with vertex sets $F_e=V\setminus(\{a\}\cup e)$. Orient each corresponding sphere. Its fundamental class determines a basis element of $H_d$ of the quotient, and hence a basis of $H_d(K_n)$ after transport by the homotopy equivalences. On the graph side, each non-tree edge determines a fundamental cycle by adjoining the unique tree path between its endpoints. These cycles form a basis of $H_1(H_n;\Z)$: the coefficient of a non-tree edge identifies its basis coefficient, and a cycle supported only on a tree must vanish.
+
+The matching index set yields a useful labeling scheme for generators in the two dimensions. It depends on the chosen tree and orientations; no canonical equivariant isomorphism or explicit sparse simplicial cycle in the original complex is asserted. Recovering such chains requires tracking the chain maps of the reductions, a separate computational objective.
+
+\section{Exact size and compression estimates}
+\subsection{Face enumerator}
+For $0\le s\le m$ let $a_s$ denote the number of faces of $K_n$ of cardinality $s$, including $a_0=1$. Write $b_j$ for the corresponding numbers for $D_n$. Complementation is a bijection between nonfaces of $K_n$ and faces of $D_n$, so
+\begin{equation}\label{eq:facecount}
+ a_s=\binom ms-b_{m-s},\qquad
+ (b_0,b_1,b_2,b_3,b_4)=(1,m,\tbinom m2,6n,n),
+\end{equation}
+with $b_j=0$ for $j\ge5$. This yields the complete face enumerator without enumerating any subsets:
+\begin{equation}\label{eq:poly}
+ \sum_{s=0}^m a_s x^s=(1+x)^m-x^m-mx^{m-1}-\binom m2x^{m-2}-6nx^{m-3}-nx^{m-4}.
+\end{equation}
+In particular the number of facets is $\binom m3-6n$: every maximal face is the complement of a disconnected triple. Every subset of cardinality at most $m-5$ is a face. A useful independent checksum is obtained by substituting $x=-1$ in \eqref{eq:poly}: since $m$ is even,
+\[
+ \sum_s(-1)^s a_s=-1+m-\binom m2+5n=-r,
+\]
+which is equivalent to $\widetilde\chi(K_n)=r$.
+
+\subsection{Input representations are not interchangeable}
+The total number of faces (including the empty face) is
+\begin{equation}\label{eq:size}
+ A_n=2^{2n}-\left(1+2n+\binom{2n}{2}+7n\right)=2^{2n}-(2n^2+8n+1).
+\end{equation}
+The dual has only $B_n=2n^2+8n+1$ faces. The residual graph has $2n^2-4n+1$ faces including the empty face. The wedge has a CW description with $1+r$ cells, rather than an explicit simplicial triangulation of that size. Table~\ref{tab:sizes} compares these representations.
+\begin{table}[ht]
+\caption{Exact representation sizes; face counts include the empty face. The final column counts CW cells, not simplicial faces.}\label{tab:sizes}
+\centering\small
+\begin{tabular}{rrrrr}\toprule
+$n$ & $A_n$ & $B_n$ & $r$ & $1+r$\\\midrule
+4 & 191 & 65 & 1 & 2\\
+5 & 933 & 91 & 11 & 12\\
+6 & 3975 & 121 & 25 & 26\\
+8 & 65343 & 193 & 65 & 66\\
+10 & 1048295 & 281 & 121 & 122\\
+15 & 1073741253 & 571 & 331 & 332\\
+20 & 1099511626815 & 961 & 641 & 642\\\bottomrule
+\end{tabular}
+\end{table}
+Thus explicit all-face storage requires exponentially many records, whereas the dual and final CW descriptions require quadratically many. This is a counting comparison, not a measured memory or runtime ratio. The original complex also admits a polynomial-size facet representation; the exponential claim does not apply to every possible representation or algorithm. Moreover the cone normal form in the principal proof can still have exponentially many faces. It is the dual representation and the final homotopy model, rather than an explicit listing of that cone, that provide the compression.
+
+\subsection{Boundary matrices and output-sensitive computation}
+The ordinary simplicial boundary $\partial_i$ is a matrix with $a_i$ rows and $a_{i+1}$ columns for $i\ge1$. Each column has exactly $i+1$ nonzero entries, since every codimension-one face of a simplex is present. Summed over all $i\ge1$, the number of nonzero entries is $\sum_{s\ge2}s a_s$. By \eqref{eq:facecount}, this is $m2^{m-1}-O(m^3)$: the full simplex contributes $m2^{m-1}$ incidences, and there are only $O(m^2)$ excluded faces, each of size at most $m$. Explicit sparse boundary assembly therefore also has an exponential output-size lower bound. This says nothing about methods that avoid assembling those matrices.
+
+For this family one can compute $(d,r)$ by a constant number of integer arithmetic operations. With $n$ given in binary, the output integers have $O(\log n)$ bits, so this is not constant bit complexity; it takes a polynomial number of bit operations in the input length. A list of $r$ basis labels, by contrast, requires at least $\Omega(r)$ records. The theorem enables a compact answer for Betti numbers even when a full list of generators is not requested.
+
+\section{A reproducible benchmark for computational topology}
+The family provides a controlled test in which the input graph has linear size, the dimension grows linearly and the known top Betti number grows quadratically. Unlike a random complex, the expected answers are exact and available for every parameter. A benchmark should distinguish construction, reduction and homology costs, and report input representation, coefficient ring, memory and time separately.
+
+\subsection{Independent oracle and certificate checks}
+A small reference implementation can enumerate the disconnected triples of $M_{2n}$ and form their complementary facets. For each subset $S$ it then checks whether $S$ is contained in any facet. This definition-based test does not use the collapse schedule. The dual can then be computed by complementation and its face counts compared with the theoretical counts in \eqref{eq:facecount}. The reference implementation uses this approach and replays the explicit collapse certificate in \cite{Main}. Finally a graph traversal checks connectivity and the graph cycle rank. For small $n$, direct boundary reduction over $\mathbb F_2$ supplies an additional test independent of the rank formula.
+
+A certificate verifier must check more than the numerical count of deleted faces: each lower face must exist, the upper face must be its unique strict coface, and the cardinalities must differ by one. At the end the surviving faces must be exactly the specified graph. The existence and correctness of a schedule are mathematically stronger than the success of a greedy search on small cases.
+
+For a scalable implementation of the dual reduction (not the reference script below), an explicit face-incidence dictionary with immediate cofaces can be maintained using $O(n^2)$ records, since its dimension is at most three. Each deletion changes a bounded number of incidences; with a hash table, expected constant-time lookups are possible under the usual hashing assumptions. Generating the complete edge set and the listed triangles and tetrahedra takes $O(n^2)$ elementary vertex-index operations. Replaying $6n$ scheduled pairs then takes $O(n)$ expected dictionary operations. These bounds assume unit-cost vertex labels, an explicit schedule and adjacency operations of constant cost; they are not measurements of a particular implementation or a bound for Lean elaboration. They show why a certificate-based homology calculation is a promising alternative to explicit boundary assembly.
+
+\subsection{Reference experiment}
+The accompanying Python script uses only the standard library. It independently enumerates the faces for $4\le n\le8$, computes the dual from the definition and checks the face counts. It also replays the exact schedule of \cite{Main}, checking freeness and the residual edge predicate. For $n=4,5,6$ it computes reduced homology over $\mathbb F_2$ by bit-vector Gaussian elimination on the ordinary simplicial boundary maps, with the reduced degree-zero correction. It checks equality with Proposition~\ref{prop:homology}. The executed test passed in every case; the results are recorded in Table~\ref{tab:experiment}. The finite test does not establish the theorem for arbitrary $n$ or verify integer torsion; that is the role of the proof.
+
+\begin{table}[ht]
+\caption{Executed reference checks. All scheduled pairs and the final graph were verified; direct homology was computed only for the first three rows.}\label{tab:experiment}
+\centering\small
+\begin{tabular}{rrrrll}\toprule
+$n$ & Pairs & Edges & $r$ & Reduced homology over $\mathbb F_2$ & Check\\\midrule
+4 & 24 & 8 & 1 & $\widetilde\beta_4=1$ & Pass\\
+5 & 30 & 20 & 11 & $\widetilde\beta_6=11$ & Pass\\
+6 & 36 & 36 & 25 & $\widetilde\beta_8=25$ & Pass\\
+7 & 42 & 56 & 43 & Not computed & Pass\\
+8 & 48 & 80 & 65 & Not computed & Pass\\\bottomrule
+\end{tabular}
+\end{table}
+
+For larger $n$, an oracle-only mode could return the formula without constructing the input complex. In a fair timing experiment this mode should be compared separately from general-purpose homology algorithms because it exploits a family-specific theorem. No experimental speedup is claimed here. A meaningful future study would compare explicit boundary reduction, dual reduction and formula evaluation on the same hardware and specify peak memory as well as runtime.
+
+\section{A reusable graph-dual reduction criterion}
+The high-dimensional part of the companion proof can be separated from the M\"obius-specific schedule. This gives a sufficient condition applicable to other graph complexes on a fixed ground set. The following result is proved here using standard combinatorial Alexander duality \cite{Dual} and elementary collapses; no claim of bibliographic novelty is made.
+\begin{theorem}\label{thm:criterion}
+Let $K$ be a finite simplicial complex on a ground set $V$ of $m\ge5$ elements. Suppose $K^*$ admits elementary collapses to a connected one-dimensional complex $H$ containing all vertices of $V$. Then
+\[
+ |K|\simeq\bigvee_{|E(H)|-m+1} S^{m-4},
+\]
+where a wedge of zero spheres means a one-point space.
+\end{theorem}
+\begin{proof}
+For a free pair $(\sigma,\tau)$ with $\tau=\sigma\cup\{v\}$, deleting the two faces from a complex adds their complementary faces to its Alexander dual. The resulting pair is an elementary expansion: the only strict coface of $V\setminus\tau$ is $V\setminus\sigma$, since any other such coface would have a complementary proper subface of $\tau$ other than the removed pair. That subface remains in the original complex. Neither complementary face is empty: $K$ contains the empty face by our convention, so $V$ is not a face of $K^*$ or of any subsequent subcomplex. Thus $|K|\simeq|H^*|$.
+
+Choose a root $a$ of $H$. Choose a spanning tree $T$ containing every edge incident to $a$, by starting with this star and extending it to a spanning tree. Order the remaining vertices by increasing distance from $a$ in $T$. Each root non-neighbour $u$ has a parent $p$ that is either a root neighbour or an earlier root non-neighbour. Put $d=m-4$ and, for pairs $e=\{u,v\}$ avoiding $a$, define
+\[
+ \alpha_u=V\setminus\{a,u\},\quad
+ \beta_e=V\setminus(\{a\}\cup e),\quad
+ \gamma_e=V\setminus e.
+\]
+In $H^*$ every set of size at most $m-3$ is a face. A set of size $m-2$ is a face precisely when its complementary pair is a nonedge of $H$, and larger sets are not faces. Thus the only possible strict cofaces of $\beta_e$ are $\alpha_u,\alpha_v,\gamma_e$.
+
+First, for each root non-neighbour $u$ in the chosen order, collapse $(\beta_{\{u,p\}},\alpha_u)$. The upper face is present because $\{a,u\}$ is a nonedge and has not been removed in an earlier pair. The lower face is therefore present. The competitor $\gamma_{\{u,p\}}$ is absent because the parent edge is in $H$, and $\alpha_p$ is absent either initially or after the earlier parent step. This proves freeness. At the end all $\alpha_u$ are absent.
+
+Second, for each nonedge $e$ avoiding $a$, collapse $(\beta_e,\gamma_e)$. The upper face is present and distinct from earlier upper faces; the two competitors are absent. These pairs are therefore free in any order. The remaining complex is exactly
+\[
+ N=C\cup\{\beta_e:e\in E(H)\setminus E(T)\},\qquad
+ C=\{S\subseteq V:|S\setminus\{a\}|\le d\}.
+\]
+Indeed the removed upper faces exhaust all faces of size $m-2$, and the removed lower faces are precisely those root-free faces of size $m-3$ indexed by parent edges or nonedges. All other smaller faces remain. Here $C$ is a cone, and every added $d$-simplex has its entire boundary in $C$. Distinct added simplices meet only in $C$ (or not at all).
+
+By the contractible-subcomplex quotient theorem for CW pairs \cite[Prop.~0.17]{Hatcher}, $|N|\to |N|/|C|$ is a homotopy equivalence. The quotient is a wedge of one $d$-sphere for each non-tree edge, because the quotient of a closed $d$-simplex by its boundary is $S^d$. There are $|E(H)|-(m-1)$ such edges. This proves the result, including the case of a tree where the quotient is a point.
+\end{proof}
+The criterion does not say that every dual having graph-like homology admits a graph collapse. It requires a certified sequence of elementary collapses, which is a stronger combinatorial condition. The duality transformation is at the level of free pairs, not a general claim that homotopy equivalences are preserved by Alexander duality.
+
+\section{An application to graphs of girth at least five}
+The preceding theorem yields a simple test case for generalization. A graph of girth at least five is understood here to have neither triangles nor four-cycles; forests are included. Let $G$ be a simple graph on $m\ge5$ vertices with this property. Assume that at least one disconnected triple exists, so that the cut complex contains the empty face.
+\begin{theorem}\label{thm:girth}
+Under these hypotheses,
+\[
+ |\Delta_3(G)|\simeq\bigvee_{R(G)} S^{m-4},\qquad
+ R(G)=\binom m2-\sum_{v\in V}\binom{\deg_G(v)}2-m+1.
+\]
+In particular $R(G)$ is a nonnegative integer.
+\end{theorem}
+\begin{proof}
+The dual $D=\Delta_3(G)^*$ consists of subsets all of whose triples induce connected graphs. It contains the complete one-skeleton. Every connected triple is an induced two-edge path, with a unique middle vertex, giving exactly $t=\sum_v\binom{\deg_G(v)}2$ triangular faces. A four-element face would require that each of its vertices have at least two neighbours among the other three, since otherwise a disconnected triple would occur. In a triangle-free graph on four vertices this forces a four-cycle, which is excluded. No larger face can occur by downward closure.
+
+For each triangular face, its pair of endpoints is a nonedge of $G$. Those endpoints have exactly one common neighbour: another common neighbour would give a four-cycle. Hence the endpoint pair belongs to precisely this triangular face of $D$. It is a free face. Different triangles have different endpoint pairs, so all such pairs can be collapsed in arbitrary order. The residual graph contains all $m$ vertices and $\binom m2-t$ edges. It is connected because $D$ has the complete one-skeleton and elementary collapses preserve connectedness. Apply Theorem~\ref{thm:criterion}.
+\end{proof}
+
+\begin{corollary}
+If $G$ is $q$-regular and satisfies the hypotheses of Theorem~\ref{thm:girth}, then the multiplicity is $\binom m2-m\binom q2-m+1$.
+\end{corollary}
+For a cycle $C_m$ with $m\ge5$, this gives $(m^2-5m+2)/2$ spheres of dimension $m-4$ (for $m=5$ this is one circle). For a path $P_m$, it gives $(m^2-5m+6)/2$ spheres of the same dimension. For the Petersen graph, which is cubic on ten vertices with girth five, it gives $45-30-10+1=6$ spheres of dimension six. Each of these graphs has a disconnected triple. The cycle and path families are among the previously studied families in \cite{Bayer}; the examples illustrate reuse of the criterion; they are not claimed to be previously unknown classifications, and the general statement should be compared with existing results on cut complexes in \cite{Bayer,BayerII} before any priority claim.
+
+A second reference script, \texttt{verify\_general\_criterion.py}, exhaustively tests eligible labeled graphs on five and six vertices (303 and 3424 graphs, respectively). It also checks the Petersen graph. All tests verify each elementary collapse in both phases and the exact terminal cone-plus-simplices face set. All passed. These finite checks are not a substitute for the general proof.
+
+The M\"obius ladder has four-cycles and therefore does not satisfy this simpler sufficient condition. Its $n$ tetrahedra and overlapping triangular faces are precisely the obstruction that the special schedule in the principal proof overcomes. This contrast suggests investigating triangle-free graphs with restricted square overlap, rather than assuming the girth-five argument continues to work unchanged.
+
+\section{Discrete Morse theory and further formalization}
+Elementary collapses are compatible with the discrete Morse viewpoint \cite{Forman}. The low-dimensional schedule matches each removed lower face with its unique upper face. Chronological freeness ensures an acyclic matching: a directed alternating cycle would require that a lower face be incident to another upper face which must already have been deleted, giving a strict decrease in deletion time around the cycle. The remaining graph can itself be reduced in the discrete Morse sense by matching non-root vertices to their parent tree edges. The critical cells on the graph side are one vertex and $r$ edges.
+
+The graph matching should not be confused with an asserted optimal discrete Morse matching on the original cut complex. The latter proof includes elementary expansions after dualization, so it does not directly supply a collapse-only matching on $K_n$. Nevertheless the resulting cone normal form supplies a finite homotopy model and identifies the $r$ high-dimensional cells. Constructing an acyclic matching directly on $K_n$ with one critical vertex and $r$ critical $d$-cells is a concrete research question; its existence does not follow just from the wedge homotopy type.
+
+The Lean project \cite{Repo} contains reusable ingredients: finite graph data, complementary-face transformations, elementary deformation certificates, cone quotients, and finite wedge identifications. A possible next formalization is Theorem~\ref{thm:criterion}, with a general finite vertex type and a certified graph-collapse chain as inputs. This would separate reusable topological lemmas from graph-specific arithmetic. Theorem~\ref{thm:girth} would then be an independent test of the interface. These are proposed formalization tasks; they are not asserted to have already passed Comparator.
+
+\section{Research directions and limits}
+\subsection{Higher cut complexes}
+For $k\ge4$ the dual of $\Delta_k(G)$ consists of sets all of whose $k$-subsets induce connected graphs. It contains the full $(k-2)$-skeleton, so the graph-dual criterion cannot be applied without additional reductions. One possible program is to classify minimal higher-dimensional cofaces, construct a certified collapse sequence to a tractable residual complex, and identify a corresponding dual normal form. A failure of greedy collapse is not a disproof of the existence of a different schedule. The work on M\"obius and circular ladder complexes in \cite{Agarwal} provides related motivation; the present note does not solve the higher-$k$ or total-cut cases.
+
+\subsection{Symmetry and persistence}
+Graph rotations and reflections act on $K_n$ by simplicial automorphisms. The homotopy classification determines the rank of the induced representation on $H_d$ but not its character or integral module structure. The tree and root in the construction need not respect the full symmetry group. An equivariant calculation could compare traces on chain groups with the Lefschetz formula, or build a symmetry-compatible reduction; neither is completed here.
+
+A family of exact homology oracles also suggests tests for persistent homology. For instance, nested edge additions on a fixed vertex set induce reverse inclusions of cut complexes, because adding graph edges cannot turn a connected induced triple into a disconnected one. Reversing the order gives a filtration. Formula \eqref{eq:main} alone does not determine the maps between homology groups or persistence intervals. Tracking the induced maps and verifying a compatible filtration are necessary before claiming a persistence application.
+
+\subsection{Boundaries of practical relevance}
+The present result describes a combinatorial invariant, not a physical failure probability, a network reliability index or a material property. To apply it to an engineering problem would require a justified map from the physical data to a cut complex and a demonstrated connection between its homotopy invariants and the quantity of interest. No such model or data are supplied. The strongest supported applications here are exact mathematical test cases, representation-size estimates and reusable reduction arguments.
+
+\section{Conclusion and verification scope}
+The classification gives explicit homology, connectivity, cohomology and face numbers. It makes high-dimensional exact test instances available from a small graph description. The graph-dual criterion and the girth-five application illustrate a route beyond the original graph family, while the remaining questions specify where additional mathematical work is required.
+
+The principal theorem was checked locally with an independent Challenge and on GitHub Actions; the project page on Principia reports a passing repository Comparator for commit \texttt{642b149}. The reported transitive axiom list is \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}. This is evidence for the configured principal declaration, not a machine check of every assertion in this companion note. Independent human review and a comprehensive literature-priority search have not been completed.
+
+\section*{Acknowledgements}
+Murad Abdullayev is the author of the principal mathematical proof. OpenAI ChatGPT (GPT-6.2) assisted with Lean implementation and debugging, and with drafting and organizing this companion analysis, including the additional mathematical arguments and reference experiment. These additions are presented for author review, not as independently refereed or formally verified results.
+
+\begin{thebibliography}{9}
+\bibitem{Main} M. Abdullayev, \emph{The Homotopy Type and Integral Homology of 3-Cut Complexes of M\"obius Ladder Graphs}, companion manuscript, 2026.
+\bibitem{Bayer} M. Bayer et al., \emph{Topology of cut complexes of graphs}, SIAM J. Discrete Math. \textbf{38} (2024), 1630--1675. \href{https://doi.org/10.1137/23M1569034}{DOI: 10.1137/23M1569034}.
+\bibitem{BayerII} M. Bayer et al., \emph{Topology of cut complexes II}, SIAM J. Discrete Math. \textbf{39} (2025), 1123--1157. \href{https://doi.org/10.1137/24M1676077}{DOI: 10.1137/24M1676077}.
+\bibitem{Dual} A. Bj\"orner and M. Tancer, \emph{Combinatorial Alexander duality---a short and elementary proof}, \href{https://arxiv.org/abs/0710.1172}{arXiv:0710.1172}.
+\bibitem{Forman} R. Forman, \emph{A user's guide to discrete Morse theory}, S\'em. Lothar. Combin. \textbf{48} (2002), Article B48c.
+\bibitem{Hatcher} A. Hatcher, \emph{Algebraic Topology}, Cambridge University Press, 2002.
+\bibitem{Agarwal} A. Agarwal and B. Basak, \emph{The homotopy types of the independence and perfect matching complexes of M\"obius and circular ladder graphs}, \href{https://arxiv.org/abs/2608.30601v2}{arXiv:2608.30601v2}, 2026.
+\bibitem{Repo} M. Abdullayev, \emph{MobiusTopology}, Lean 4 source repository, \url{https://github.com/AntonChigurr/MobiusTopology}, verified commit \texttt{642b149}.
+\end{thebibliography}
+\end{document}

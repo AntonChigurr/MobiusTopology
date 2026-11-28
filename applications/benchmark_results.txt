@@ -1,0 +1,5 @@
+n=4: K=191, D=65, pairs=24, edges=8, r=1, reduced F2 Betti={4: 1}; PASS
+n=5: K=933, D=91, pairs=30, edges=20, r=11, reduced F2 Betti={6: 11}; PASS
+n=6: K=3975, D=121, pairs=36, edges=36, r=25, reduced F2 Betti={8: 25}; PASS
+n=7: K=16229, D=155, pairs=42, edges=56, r=43, reduced F2 Betti=not computed; PASS
+n=8: K=65343, D=193, pairs=48, edges=80, r=65, reduced F2 Betti=not computed; PASS
