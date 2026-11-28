@@ -1,0 +1,115 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+# Draft for submission. Confirm the proposed Apache-2.0 source-code license
+# and add its LICENSE file before publishing. No external review is claimed.
+version: "v0.4"
+
+project:
+  name: "The Homotopy Type and Integral Homology of 3-Cut Complexes of Möbius Ladder Graphs"
+  description: >-
+    For every natural number n >= 4, the geometric realization of the
+    3-cut complex of the Möbius ladder on 2n vertices is homotopy equivalent
+    to a wedge of 2n^2 - 8n + 1 standard spheres of dimension 2n - 4.
+    The Lean development constructs this equivalence using elementary
+    expansions and collapses, a cone with critical simplices, and explicit
+    topological quotient constructions. The reduced integral homology
+    formula follows mathematically from the homotopy type.
+  authors:
+    - "Murad Abdullayev"
+  responsible_maintainers:
+    - "Murad Abdullayev"
+  license: "Apache-2.0"
+
+classification:
+  arxiv: ["math.AT", "math.CO"]
+  msc2020: ["55P15", "55U10", "05C10"]
+
+sources:
+  - title: "Homotopy type of 3-cut complexes of Möbius ladder graphs (project proof)"
+    authors: ["Murad Abdullayev"]
+    type: "original-proof"
+    relationship: "other"
+    note: >-
+      The mathematical proof is attributed to Murad Abdullayev, as stated
+      by the author. ChatGPT assisted with Lean implementation, formal
+      proof construction and debugging. This attribution does not assert
+      priority or independently verified novelty.
+  - title: "Topology of Cut Complexes of Graphs"
+    id: "https://doi.org/10.1137/23M1569034"
+    type: "article"
+    relationship: "background"
+    note: "Background on graph cut complexes."
+
+status:
+  scope: >-
+    The compared result is the unconditional homotopy-type theorem for every
+    natural number n >= 4, expressed using the project's geometric realization
+    and finite wedge of standard spheres. The integral homology consequence
+    is not a separate declaration in the current Comparator contract.
+    The counts below refer to the compared proof and its transitive dependencies,
+    excluding the deliberate statement placeholder in Challenge.lean.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Classical.choice", "Quot.sound"]
+  main_results:
+    - declaration: "MobiusTopology.StageC.principia_mobius_cut3"
+      file: "Solution.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator.json"
+
+fidelity:
+  divergences: >-
+    The statement uses project-specific definitions of the Möbius ladder,
+    3-cut complex, barycentric realization and wedge. The revised Challenge contains an independent copy of the mathematical
+    definitions and imports only Mathlib. Its final statement is unchanged.
+    Compilation and Comparator verification of this revised configuration
+    are pending. The previous local comparisons certify the previous
+    configuration, not scientific novelty or peer review.
+
+automation:
+  methods:
+    - method: "agent"
+      models: ["OpenAI GPT-6.2 (ChatGPT; interactive coding assistant)"]
+      framework: "ChatGPT"
+      tool_setup: >-
+        Interactive AI-assisted development with human-directed Lean 4 builds
+        in VS Code, PowerShell and Ubuntu under WSL. Lean v4.36.0-rc2 and
+        mathlib commit 9d581dfff2e41de989072ea63abf3daf69311520 are pinned
+        by lean-toolchain and lake-manifest.json.
+      prompting_notes: >-
+        Develop proof modules incrementally, compile each package, repair
+        elaboration failures, preserve the intended theorem, and audit axioms.
+  spend_usd: "not tracked"
+  notes: >-
+    The author supplied the mathematical proof and directed the formalization,
+    ran builds and supplied diagnostics. ChatGPT acted as a coding assistant,
+    generating and revising Lean code and assisting with formal proof
+    construction, implementation details and debugging. Earlier model
+    versions used during development were not systematically recorded.
+
+review:
+  status: "self-assessed"
+  reviewers: []
+  notes: >-
+    Local builds on Windows and Linux and two local Comparator successes were
+    reported by the maintainer, supported by terminal screenshots dated
+    2026-11-28. The final declaration's print-axioms output lists only the three
+    standard axioms. The revised independent Challenge has not yet been compiled or checked
+    by Comparator. No independent human peer review, hosted Principia
+    verification, or independent-kernel run is claimed.
+
+alignment:
+  namespace: "MobiusTopology.StageC"
+  statements:
+    - source: "Main homotopy-type theorem for Möbius ladder 3-cut complexes"
+      lean: "MobiusTopology.StageC.principia_mobius_cut3"
+      module: "Solution"
+      status: "proved"
+      note: >-
+        Nonempty ContinuousMap.HomotopyEquiv for all n >= 4, with exactly
+        2*n*n-8*n+1 spheres of dimension 2*n-4; uses mobiusCut3_homotopy_type.
+
+acknowledgements: >-
+  The Lean 4 and mathlib communities, the Lake and Comparator developers,
+  and OpenAI ChatGPT (GPT-6.2) for assistance with Lean code generation,
+  formal proof implementation and debugging.

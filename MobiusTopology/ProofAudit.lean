@@ -1,0 +1,471 @@
+import MobiusTopology.SpokeCollapseSequence
+
+/-!
+# Proof and axiom audit
+
+Diagnostic commands moved from the original large proof files.
+Run `lake build MobiusTopology.ProofAudit` to check all diagnostics.
+-/
+
+namespace MobiusTopology
+
+-- Original checks from `SequentialCollapses.lean`
+#check final_stage_card_le_three
+#check final_stage_no_four
+#check dual_four_face_eq_some_square
+#check four_cycle_eq_some_square
+#check first_half_vertex_has_index
+#check four_cycle_meets_first_half
+#check four_cycle_first_half_eq_some_square
+#check squareRotation_zero_eq_index
+#check four_cycle_rotated_zero_eq_some_square
+#check squareAt_last_rotation_exists
+#check squareAt_last_rotation_zero
+#check squareAt_last_rotation_pos
+#check squareIndexVertex_add_period
+#check four_cycle_rotated_zero_normalized
+#check four_cycle_rotated_zero_eq_image
+#check four_cycle_zero_eq_squareAt
+#check squareAt_last_vertices
+#check squareAt_zero_vertices
+#check four_cycle_zero_vertex_sets
+#check four_cycle_zero_n_cases
+#check four_cycle_zero_uses_n
+#check common_neighbor_one_last
+#check common_neighbor_n_last
+#check common_neighbor_one_n
+#check adjacent_zero_cases
+#check adjacent_zero_iff
+#check dual_four_face_has_ordered_cycle
+#check dual_four_face_has_cycle_pattern
+#check final_stage_no_four_of_classification
+#check final_stage_no_canonical_pairs
+#check final_stage_iff
+#check stage_collapse_chain
+#check OneStepCollapse
+#check stage_one_step_collapse
+#check stage_zero_eq_dual
+#check stage_succ_eq_collapsed
+#check stage_succ_iff_collapsed
+#check stage_pair_is_collapse_pair
+#check squareAt_injective
+#check squareAt_eq_of_le
+#check squareAt_rotation_add_of_lt
+#check squareAt_as_rotation_of_zero
+#check squareAt_eq_zero_only
+#check squareAt_eq_zero_candidates
+#check squareAt_zero_mem_iff
+#check triangleAt_injective_of_squareAt_injective
+#check triangleAt_eq_implies_squareAt_eq
+#check triangleAt_ne_squareAt
+#check triangleAt_card_eq
+#check stage_pair_collapse_of_distinct
+#check stage_pair_collapse_of_survives
+#check stageComplex
+#check stage_empty_face
+#check stage_downward_closed
+#check stage_succ_iff
+#check stage_antitone
+#check IsFaceAfterStage
+#check stage_zero_iff
+#check dual_face_card_le_four
+#check dual_four_face_iff_cycle_pattern
+#check final_stage_no_canonical_pairs
+#check final_stage_iff
+#check adjacent_iff_offsets
+#check squareRotation_adjacent_iff
+#check squareRotation_offset_iff
+#print Adjacent
+
+
+-- AUDIT A1: Kernel axiom dependencies
+
+#print axioms stage_one_step_collapse
+#print axioms stage_collapse_chain
+#print axioms four_cycle_eq_some_square
+#print axioms dual_four_face_eq_some_square
+#print axioms final_stage_no_four
+#print axioms final_stage_card_le_three
+
+-- AUDIT A3: Elementary collapse definitions
+
+#print IsElementaryCollapsePair
+#print collapsedComplex
+#print OneStepCollapse
+
+#print collapsedComplex
+#print OneStepCollapse
+
+
+-- AUDIT A4.1: Mathematical definitions
+
+#print IsCutFace
+
+#print IsDualFace
+
+#print mobiusDualComplex
+
+-- AUDIT A4.2: Disconnected triple definition
+
+#print IsDisconnectedTriple
+
+
+-- AUDIT A4.3: Four-vertex face classification
+
+#check dual_four_face_iff_cycle_pattern
+
+#check dual_four_face_has_ordered_cycle
+
+#check four_cycle_eq_some_square
+
+#check dual_four_face_eq_some_square
+
+#print axioms dual_four_face_iff_cycle_pattern
+
+-- AUDIT A5.1: Boundary case n = 4
+
+example
+    (s : Finset (Vertex 4))
+    (hs : IsDualFace 4
+      (s : Set (Vertex 4)))
+    (hcard : s.card = 4) :
+    ∃ i : Fin 4,
+      s = squareAt 4 (by omega) i := by
+  exact dual_four_face_eq_some_square
+    4 (by omega) s hs hcard
+
+example
+    (s : Finset (Vertex 4))
+    (hs :
+      (stageComplex 4 (by omega) 4).IsFace
+        (s : Set (Vertex 4))) :
+    s.card ≤ 3 := by
+  exact final_stage_card_le_three
+    4 (by omega) s hs
+
+-- C14.1: Inspect surviving triangle families
+
+#check triangleAt
+#check triangleAt_subset_squareAt
+#check final_stage_iff
+#check final_stage_card_le_three
+#print IsFaceAfterStage
+
+-- C14.2: Cardinalities of canonical faces
+
+#print triangleAt
+#print squareAt
+#check triangleAt_squareAt_card_step
+
+-- C14.2.1: Evaluate canonical face sizes
+
+#eval (triangleAt 4 (by omega)
+  (⟨0, by omega⟩ : Fin 4)).card
+
+#eval (squareAt 4 (by omega)
+  (⟨0, by omega⟩ : Fin 4)).card
+
+#check dualTriangles_card_eq_surviving_add
+
+#check dualTriangles_eq_surviving_union_canonical
+#check mem_dualTriangles_iff
+#check indexed_triangle_is_dual_face
+
+-- C14.10.1: Tools for counting connected triples
+
+#check dualFace_iff_no_disconnected_triple
+
+#check adjacent_iff_offsets
+
+#check adjacent_zero_cases
+
+#check squareRotation_adjacent_iff
+
+-- Original checks from `SecondStageCollapses.lean`
+#check secondStageFourthRimCenter
+#check secondStageFourthRimEdge
+#check secondStageFourthRimTriangle
+#check secondStageFourthRimTriangles
+#check secondStageFourthRimEdges
+
+#check secondStageFourthRimTriangle_zero
+#check secondStageFourthRimEdge_zero
+#check secondStageFourthRimCenter_pos
+#check elementaryCollapsePair_of_face_inclusion
+
+#print axioms secondStageFourthRimTriangle_zero
+#print axioms elementaryCollapsePair_of_face_inclusion
+
+#check secondStageFourthCycleFirst
+#check secondStageFourthCycleFirst_step
+#check secondStageFourthCycleFirst_reachable
+#check secondStageFourthCycleFirst_isFace_iff
+#check secondStageFourthCycleFirstTriangles
+#check mem_secondStageFourthCycleFirstTriangles_iff
+#check secondStageFourthCycleFirstTriangles_card
+
+#print axioms secondStageFourthCycleFirst_reachable
+#print axioms mem_secondStageFourthCycleFirstTriangles_iff
+#print axioms secondStageFourthCycleFirstTriangles_card
+
+#check secondStageFourthCycleCandidateEdge_unique_triangle_base
+#check secondStageFourthCycleCandidate_base_pair
+#check secondStageFourthCycleCandidate_final_pair
+#check secondStageFourthCycleCandidate_one_step
+
+#print axioms secondStageFourthCycleCandidate_final_pair
+#print axioms secondStageFourthCycleCandidate_one_step
+
+#check secondStageFourthCycleCandidateTriangle_not_selected
+#check secondStageFourthCycleCandidateTriangle_isFace_final
+#check secondStageFourthCycleCandidateEdge_isFace_final
+#check secondStageFourthCycleCandidate_membership
+#print axioms secondStageFourthCycleCandidateTriangle_not_selected
+#print axioms secondStageFourthCycleCandidate_membership
+#check secondStageFourthCycleCandidateTriangle_in_base
+#check secondStageFourthCycleCandidateTriangle_isFace_base
+#check secondStageFourthCycleCandidateEdge_isFace_base
+#print axioms secondStageFourthCycleCandidateTriangle_in_base
+#print axioms secondStageFourthCycleCandidateEdge_isFace_base
+
+#check secondStageFourthCycleCandidateEdge_nonadjacent
+#check secondStageFourthCycleCandidateEdge_common_neighbor
+#check secondStageFourthCycleCandidateTriangle_card
+#check secondStageFourthCycleCandidateTriangle_centered
+#print axioms secondStageFourthCycleCandidateEdge_common_neighbor
+#print axioms secondStageFourthCycleCandidateTriangle_centered
+#check secondStageFourthCycle_card_le_three
+#check secondStageFourthCycle_has_triangle
+#check secondStageFourthCycleCandidateEdge
+#check secondStageFourthCycleCandidateTriangle
+#check secondStageFourthCycleCandidateEdge_card
+#check secondStageFourthCycleCandidateEdge_subset
+#print axioms secondStageFourthCycle_has_triangle
+#print axioms secondStageFourthCycleCandidateEdge_subset
+#check secondStageThirdCycleBaseEdge_cases
+#check secondStageThirdCycleFinalEdges_disjoint_removed
+#check secondStageThirdCycleFinalEdges_card_sub
+#check secondStageThirdCycleFinalEdges_count_of_base
+#print axioms secondStageThirdCycleFinalEdges_count_of_base
+#check secondStageThirdCycleBaseEdges
+#check mem_secondStageThirdCycleBaseEdges_iff
+#check secondStageThirdCycleAllRemovedEdges_subset_base
+#check secondStageThirdCycleFinalEdges_eq_sdiff
+#check secondStageThirdCycleFinalEdges_card_add
+#print axioms secondStageThirdCycleFinalEdges_eq_sdiff
+#print axioms secondStageThirdCycleFinalEdges_card_add
+#check mem_secondStageThirdCycleSelectedEdges_iff
+#check secondStageLastEdge_not_mem_selected
+#check secondStageThirdCycleAllRemovedEdges
+#check mem_secondStageThirdCycleAllRemovedEdges_iff
+#check secondStageThirdCycleAllRemovedEdges_card
+#check mem_secondStageThirdCycleFinalEdges_precise_iff
+#print axioms secondStageThirdCycleAllRemovedEdges_card
+#print axioms mem_secondStageThirdCycleFinalEdges_precise_iff
+#check secondStageThirdCycleSelectedEdges_card
+#print axioms secondStageThirdCycleSelectedEdges_card
+#check secondStageLastEdge_ne_selected
+#print axioms secondStageLastEdge_ne_selected
+#check secondStageThirdCycleRemoved_card_two_iff
+#print axioms secondStageThirdCycleRemoved_card_two_iff
+#check secondStageThirdCycleFinal_edge_isFace_iff
+#print axioms secondStageThirdCycleFinal_edge_isFace_iff
+#check secondStageThirdCycleFinalEdges
+#check mem_secondStageThirdCycleFinalEdges_iff
+#print axioms mem_secondStageThirdCycleFinalEdges_iff
+#check mem_secondStageThirdCycleFinalTriangles_iff
+#print axioms mem_secondStageThirdCycleFinalTriangles_iff
+#check secondStageThirdCycleFinalTriangles_card
+#print axioms secondStageThirdCycleFinalTriangles_card
+#check secondStageThirdCycleFinalTriangles
+#check secondStageThirdCycleFinalTriangles_eq_sdiff
+#print axioms secondStageThirdCycleFinalTriangles_eq_sdiff
+#check secondStageThirdCycleFinal_triangle_isFace_iff
+#print axioms secondStageThirdCycleFinal_triangle_isFace_iff
+#check mem_secondStageThirdTriangles_iff
+#print axioms mem_secondStageThirdTriangles_iff
+#check secondStageThirdCycleRemoved_card_three_iff
+#print axioms secondStageThirdCycleRemoved_card_three_iff
+#check secondStageThirdTriangles_subset_final
+#print axioms secondStageThirdTriangles_subset_final
+#check secondStageThirdTriangles
+#check secondStageThirdTriangles_card
+#print axioms secondStageThirdTriangles_card
+#check secondStageThirdCycleFinal_isFace_iff
+#print axioms secondStageThirdCycleFinal_isFace_iff
+#check secondStageThirdCycleFinal
+#check secondStageThirdCycle_reaches_final
+#print axioms secondStageThirdCycle_reaches_final
+#check secondStageThirdCycle_complete_chain
+#print axioms secondStageThirdCycle_complete_chain
+#check secondStageLastEdge_final_collapse_pair
+#print axioms secondStageLastEdge_final_collapse_pair
+#check secondStageLastEdge_base_collapse_pair
+#print axioms secondStageLastEdge_base_collapse_pair
+#check secondStageLastEdge_unique_triangle
+#print axioms secondStageLastEdge_unique_triangle
+#check secondStageLastEdge_not_subset_zero
+#print axioms secondStageLastEdge_not_subset_zero
+#check secondStageThirdTriangle_zero_eq
+#print axioms secondStageThirdTriangle_zero_eq
+#check secondStageLastEdge_center_cases
+#print axioms secondStageLastEdge_center_cases
+#check secondStageLastEdge_nonadjacent
+#print axioms secondStageLastEdge_nonadjacent
+#check secondStageLastEdge_common_neighbor
+#print axioms secondStageLastEdge_common_neighbor
+#check secondStageLastEdge_isFace_full_chain
+#print axioms secondStageLastEdge_isFace_full_chain
+#check secondStageLastTriangle_survives_full_chain
+#print axioms secondStageLastTriangle_survives_full_chain
+#check secondStageLastEdge
+#check secondStageLastEdge_card_two
+#check secondStageLastEdge_subset
+#check secondStageThirdTriangle_last_eq
+#print axioms secondStageThirdTriangle_last_eq
+#check secondStageThirdCycleIndices_eq_erase_last
+#print axioms secondStageThirdCycleIndices_eq_erase_last
+#check secondStageThirdCycleIndices_card
+#print axioms secondStageThirdCycleIndices_card
+#check secondStageThirdCycle_full_chain
+#print axioms secondStageThirdCycle_full_chain
+#check secondStageThirdCycle_chain_to
+#print axioms secondStageThirdCycle_chain_to
+#check secondStageThirdCycle_one_step
+#print axioms secondStageThirdCycle_one_step
+#check secondStageThirdCycleAfter_insert_eq_collapsed
+#check secondStageThirdCycleAfter_insert_isFace_iff
+#check secondStageThirdCycle_pair_after
+#check secondStageThirdCycle_pair_not_removed
+#check secondStageThirdCycleAfter_empty_eq
+#check secondStageThirdCycleAfter_empty_isFace_iff
+#check secondStageThirdCycleAfter_isFace_iff
+#check secondStageThirdCycleRemoved_empty_not_mem
+#check secondStageThirdCycleSurvives_empty
+#check secondStageThirdCycleAfter
+#check secondStageThirdCycleSurvives
+#check secondStageThirdCycleSurvives_downward
+#check secondStageThirdCycleRemoved_upward
+#check secondStageThirdCycleRemoved_insert
+#check secondStageThirdCycleRemoved_isFace
+#check secondStageThirdCycleIndices
+#check mem_secondStageThirdCycleIndices_iff
+#check secondStageThirdCycleRemoved
+#check mem_secondStageThirdCycleRemoved_iff
+#check secondStageThirdCycleRemoved_empty
+#check secondStageThirdCycleEdge_not_subset_other
+#check secondStageThirdTriangle_card_three
+#check secondStageThirdCyclePairs_compatible
+#check secondStageThirdCycleEdge_injective
+#check secondStageThirdTriangle_injective
+#check secondStageThirdCycleEdge_collapse_pair
+#check secondStageThirdCycleEdge_unique_triangle
+#check secondStageThirdTriangle_next_avoids_previous
+#check secondStageThirdCycleEdge_centered_at_endpoint
+#check secondStageThirdCycleEdge_center_endpoint
+#check secondStageThirdCycleEdge_adjacent
+#check mobius_no_three_cycles
+#check secondStageThirdCycleEdge_endpoints_used
+#check secondStageTriangle_at_used_center_eq_third
+#check secondStageThirdCycleEdge_isFace
+#check secondStage_free_edge_of_unique_triangle
+#check secondStageThirdCycleEdge_card_two
+#check secondStageThirdCycleEdge_subset
+#check secondStageThirdTriangle_isFace
+#check secondStagePathChain_card_le_three
+#check secondStageSecondHalf_remaining_triangles
+#check secondStageZero_remaining_triangles
+#check centeredTriples_eq_three_of_neighbors
+#check secondStageSecondHalf_neighbors
+#check secondStageZero_unused
+#check secondStageSecondHalf_unused
+#check centeredTriple_iff_two_neighbors
+#check secondStageUnusedTriangle_iff
+#check secondStageUsedCenters_mem_iff
+#check secondStageUnusedCenters_mem_iff
+#check secondStageHighCenter_card_three
+#check secondStageThirdTriangle_ne_canonical
+#check secondStageThirdTriangle_ne_path
+#check secondStageCenteredRemaining_eq_singleton
+#check secondStageThirdTriangle_centered
+#check secondStageCenteredRemaining_used_eq
+#check secondStageCenteredRemaining_unused_eq
+#check secondStageUsedCenters_card
+#check secondStageUnusedCenters_card
+#check secondStageCenteredRemoved_eq_empty
+#check secondStageCenteredRemaining_card_three
+#check secondStageCenteredRemoved_eq_pair
+#check secondStageCenteredRemoved_card_two
+#check secondStageCenteredRemaining_card_one
+#check secondStageCenterIndex_injective
+#check secondStagePathTriangle_centered_at_index
+#check secondStageAllRemovedTriangles_card
+#check canonicalTriangles_disjoint_secondStageRemovedTriangles
+#check triangleAt_ne_secondStagePathTriangle
+#check triangleAt_centered
+#check secondStagePathTriangle_centered
+#check secondStageCenteredRemoved
+#check secondStageCentered_card_add_removed
+#check secondStageCenteredRemaining_eq_sdiff
+#check secondStageCenteredRemaining_card_sum
+#check secondStageFinalTriangles_eq_centered_union
+#check secondStageCenteredRemaining_disjoint
+#check secondStageFinalTriangles_has_center
+#check secondStageFinalTriangles_unique_center
+#check secondStageFinalTriangles_eq_remaining
+#check secondStageFinalTriangles_card
+#check secondStagePathEdge_card_two
+#check mem_secondStageRemainingTriangles_iff
+#check secondStageRemovedTriangles_subset_surviving
+#check secondStageRemainingTriangles_card
+#check secondStagePathTriangle_injective
+#check secondStageRemovedTriangles_card
+#check secondStagePathChain_removed_triangle
+#check secondStagePathChain_zero
+#check secondStagePathChain_pair
+#check secondStagePathChain_step
+#check secondStagePathChain_full
+#check secondStageAfter_insert_eq_collapse
+#check secondStageAfter_isFace_iff
+#check secondStageAfter_pair_of_not_mem
+#check secondStageAfter
+#check rotated_path_pairs_compatible
+#check rotated_path_triangles_injective
+#check rotated_small_vertex_val
+#check edge_triangle_pairs_compatible
+#check elementary_pair_survives_other_collapse
+#check rotated_path_elementary_collapse_pair
+#check rotated_path_triangle_survives
+#check maximal_dual_face_rotated
+#check maximal_dual_triangle_survives
+#check rotated_surviving_triangle_unique
+#check rotated_dual_three_unique_center
+#check rotated_path_endpoints_common_neighbor
+#check dual_three_zero_two_unique_center
+#check dual_three_nonedge_common_neighbor
+#check collapse_removes_triangle
+#check collapse_preserves_other_triangles
+#check finalStage_free_edge_of_unique_triangle
+#check finalStagePairs_card_choose
+#check survivingTriangles_card_five_mul
+#check dualEuler_cycle_rank_formula
+#check IsElementaryCollapsePair
+
+-- Current fourth-stage main proof (as opposed to obsolete/unused backup modules).
+#check fourthSpoke_left_final_pair
+#check fourthSpoke_right_final_pair
+#check fourthSpokePair_after
+#check fourthSpoke_full_chain
+#check fourthSpokeAfter_full_no_triangles
+#check fourthSpokeAfter_full_card_le_two
+#check fourthStage_complete
+
+#print axioms fourthSpoke_left_final_pair
+#print axioms fourthSpoke_right_final_pair
+#print axioms fourthSpokePair_after
+#print axioms fourthSpoke_full_chain
+#print axioms fourthSpokeAfter_full_no_triangles
+#print axioms fourthSpokeAfter_full_card_le_two
+#print axioms fourthStage_complete
+
+end MobiusTopology

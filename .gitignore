@@ -1,0 +1,11 @@
+.lake/
+original/
+*.olean
+*.ilean
+*.olean.private
+*.olean.server
+*.aux
+*.log
+*.out
+*.synctex.gz
+.vscode/

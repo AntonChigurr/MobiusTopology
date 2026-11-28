@@ -1,0 +1,712 @@
+\documentclass[11pt,a4paper]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[a4paper,left=29mm,right=29mm,top=25mm,bottom=25mm]{geometry}
+\usepackage{booktabs,array}
+\usepackage[expansion=false]{microtype}
+\usepackage[hidelinks]{hyperref}
+\usepackage{enumitem}
+\allowdisplaybreaks[2]
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\setlength{\parskip}{1pt}
+\setlist[enumerate]{leftmargin=*,itemsep=2pt,topsep=4pt}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\NN}{\mathbb{N}}
+\newcommand{\ZZ}{\mathbb{Z}}
+\newcommand{\RR}{\mathbb{R}}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\real}[1]{\lvert #1\rvert}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\relint}{\operatorname{relint}}
+\newcommand{\comp}[1]{#1^{c}}
+\newcommand{\onept}[1]{(#1)^{+}}
+\newcommand{\leanname}[1]{\texttt{#1}}
+\newcommand{\collapse}{\searrow}
+\title[Homotopy type of 3-cut complexes of M\"obius ladders]{The Homotopy Type and Integral Homology of 3-Cut Complexes of M\"obius Ladder Graphs}
+\author{Murad Abdullayev}
+\date{28 November 2026}
+\subjclass[2020]{55P15, 55U10, 05C10, 05E45}
+\keywords{Cut complex, M\"obius ladder, Alexander dual, elementary collapse, wedge of spheres, Lean 4}
+\hypersetup{pdftitle={The Homotopy Type and Integral Homology of 3-Cut Complexes of Mobius Ladder Graphs},pdfauthor={Murad Abdullayev},pdfsubject={Mathematical proof and Lean 4 formalization},pdfkeywords={3-cut complexes, Mobius ladders, elementary collapses, homotopy type}}
+\begin{document}
+\begin{abstract}
+For each integer $n\geq 4$, we determine the homotopy type of the $3$-cut complex of the M\"obius ladder graph on $2n$ vertices. We prove that its geometric realization is homotopy equivalent to a wedge of $2n^2-8n+1$ spheres of dimension $2n-4$. The proof gives an explicit sequence of elementary collapses of the combinatorial Alexander dual to a graph, identifies the resulting graph exactly, and constructs a second collapse sequence in its dual using a rooted spanning tree. The terminal complex is a cone together with critical simplices whose entire boundaries lie in the cone. Contracting the cone subcomplex identifies its homotopy type with the stated wedge. Explicit barycentric and compactification constructions are supplied in the appendices to match the formal proof. The argument is explicit at the level of spaces and does not infer homotopy equivalence solely from homology. As a consequence, reduced integral homology is free of rank $2n^2-8n+1$ in degree $2n-4$ and vanishes in every other degree. We also describe the corresponding Lean 4 formalization and its local verification.
+\end{abstract}
+\maketitle
+
+\section{Statement and strategy}
+
+The $k$-cut complex of a graph records those vertex subsets whose complements contain $k$ vertices inducing a disconnected graph; see Bayer et al.~\cite{Bayer2024}. We study the case $k=3$ for M\"obius ladders.
+
+\subsection*{Relation to previous work}
+Bayer et al.~\cite{Bayer2024} investigate cut complexes of trees, cycles, multipartite graphs and prisms over cliques (not prisms over cycles), while their sequel~\cite{Bayer2025} treats, among other examples, squared paths and grid graphs. Chauhan and Shukla~\cite{ChauhanShukla2026} establish shellability and compute the wedge multiplicity for $3$-cut complexes of powers of cycles in the range $m\geq6p-3$. A M\"obius ladder is a different circulant graph, with generators $\{1,-1,n\}$ rather than the consecutive generators of a cycle power. For a pure shellable complex the sphere multiplicity is determined by the reduced Euler characteristic (equivalently, the M\"obius invariant of its augmented face poset), but that approach first requires establishing shellability or another wedge-of-spheres theorem. Our explicit collapse construction gives the homotopy type directly, without assuming shellability of the M\"obius ladder cut complex; we do not claim that it is not shellable.
+
+More directly, Agarwal and Basak~\cite[Section~5, Future Directions]{AgarwalBasak2026} ask for the topology of cut and total cut complexes of M\"obius ladders, following their determination of the independence and perfect matching complexes of this graph family. Theorem~\ref{thm:main} addresses the ordinary $3$-cut case of their question. It does not settle the total cut case or arbitrary $k$. Its specific contribution is an explicit uniform collapse schedule, a cone normal form and the resulting homotopy classification, together with a formal Lean realization. No claim of exhaustive bibliographic priority is made.
+
+\begin{theorem}[Main theorem]\label{thm:main}
+Let $n\in\NN$, $n\geq4$, and let $M_{2n}$ be the M\"obius ladder on $2n$ vertices. Then
+\begin{equation}\label{eq:main}
+  \boxed{\real{\Delta_3(M_{2n})}\simeq
+      \bigvee_{j=1}^{\,2n^2-8n+1}S^{2n-4}.}
+\end{equation}
+Here $S^d$ is the standard unit sphere in $\RR^{d+1}$, and the wedge is the topological quotient obtained by identifying one base point from each sphere.
+\end{theorem}
+
+We work on a fixed ground set of $m=2n$ vertices. Write $K=\Delta_3(M_{2n})$ and $D=K^*$ for its combinatorial Alexander dual. The proof proceeds through the following spaces and complexes:
+\[
+\begin{gathered}
+ D\collapse H,\qquad H^*\collapse N,\qquad
+ K=D^*\nearrow H^*,\\[2pt]
+ \real K\simeq\real N\simeq\real N/\real C
+ \cong \bigvee_{j=1}^{\,2n^2-8n+1}S^{2n-4}.
+\end{gathered}
+\]
+The first two arrows denote explicit simplicial reductions, not merely equalities of Betti numbers. The complex $H$ is a one-dimensional simplicial complex (a graph), and $N$ consists of a cone $C$ and a prescribed family of top-dimensional simplices. The symbol $\nearrow$ denotes a sequence of elementary expansions: by Lemma~\ref{lem:dual-collapse}, reversing a collapse under Alexander duality gives $H^*\collapse K$, equivalently $K\nearrow H^*$. The last homeomorphism is proved with the quotient topology throughout.
+
+\section{Definitions and elementary reductions}\label{sec:defs}
+
+\begin{definition}[M\"obius ladder]
+Let $m=2n$ and $V=\ZZ/m\ZZ$, represented by $0,1,\ldots,m-1$. The graph $M_m$ is the simple graph on $V$ with adjacency
+\begin{equation}\label{eq:adj}
+ x\sim y\quad\Longleftrightarrow\quad y-x\in\{1,-1,n\}\pmod m.
+\end{equation}
+All vertex expressions in Sections~\ref{sec:dual} and \ref{sec:first-collapse} are taken modulo $m$, unless explicitly stated otherwise. In particular, $x+n$ denotes the opposite vertex of $x$.
+\end{definition}
+
+\begin{definition}[Cut complex and Alexander dual]
+A simplicial complex on the finite ground set $V$ is a family of subsets of $V$ containing $\varnothing$ and closed under taking subsets. For $S\subseteq V$, put $S^c=V\setminus S$. The $3$-cut complex of a graph $G$ on $V$ is
+\begin{equation}\label{eq:cut}
+ \Delta_3(G)=\{S\subseteq V:\exists\,T\subseteq S^c,
+       \ \abs T=3,\ G[T]\text{ is disconnected}\}.
+\end{equation}
+For a complex $L$ on $V$ with $V\notin L$, define
+\[
+ L^* = \{S\subseteq V:S^c\notin L\}.
+\]
+The ground set remains fixed even if some singletons are not faces. A connected induced graph on three vertices has no isolated vertex, and a disconnected induced graph on three vertices has an isolated vertex. Consequently \eqref{eq:cut} agrees with the isolated-vertex predicate in the Lean development.
+\end{definition}
+
+For $n\geq4$, every vertex of $M_m$ has exactly three neighbours, and at least four other vertices are non-neighbours. Choosing a vertex and two distinct non-neighbours yields a disconnected triple. Thus $K$ contains the empty face. Since $V$ is not a face of $K$, the dual $D$ is a simplicial complex, and $D^*=K$ by complementation and double negation. Explicitly,
+\begin{equation}\label{eq:dual-def}
+ S\in D \quad\Longleftrightarrow\quad
+ \text{every three-element subset of }S\text{ induces a connected graph in }M_m.
+\end{equation}
+
+\begin{definition}[Geometric realization]
+For a finite complex $L$ on $V$, use its barycentric realization
+\begin{equation}\label{eq:real}
+ \real L=\left\{w\in\RR^V:w_v\geq0,\ \sum_{v\in V}w_v=1,
+          \ \supp(w)\in L\right\},
+ \qquad \supp(w)=\{v:w_v>0\}.
+\end{equation}
+It has the subspace topology from $\RR^V$. For a nonempty face $F$, $\Delta_F$ denotes the closed simplex of points supported in $F$; $\relint\Delta_F$ consists of those points with support exactly $F$. The boundary $\partial\Delta_F$ is the union of the simplices on the proper faces of $F$.
+\end{definition}
+
+Each $\Delta_F$ is compact, being a closed bounded subset of a finite-dimensional real vector space. Hence $\real L$, a finite union of such simplices, is compact and Hausdorff.
+
+\begin{definition}[Elementary collapse]\label{def:collapse}
+A free pair in $L$ is a pair $(\sigma,\tau)$ of faces such that $\sigma\ne\varnothing$, $\tau=\sigma\cup\{b\}$ for some $b\notin\sigma$, and the only faces of $L$ containing $\sigma$ are $\sigma$ and $\tau$. Removing precisely these two faces gives a subcomplex $L'=L\setminus\{\sigma,\tau\}$. We write $L\collapse L'$, and call the reverse operation an elementary expansion.
+\end{definition}
+
+\begin{lemma}[Geometric collapse]\label{lem:geom-collapse}
+If $L\collapse L'$ by a free pair $(\sigma,\tau)$, then $\real{L'}$ is a strong deformation retract of $\real L$.
+\end{lemma}
+\begin{proof}
+Write $\tau=\sigma\cup\{b\}$, and for $w\in\real L$ set
+\[
+ \mu(w)=\min_{v\in\sigma}w_v.
+\]
+For $0\leq t\leq1$, define $h_t(w)$ by
+\begin{equation}\label{eq:collapse-flow}
+ (h_t(w))_v=\begin{cases}
+ w_v-t\mu(w),&v\in\sigma,\\
+ w_b+t\abs\sigma\mu(w),&v=b,\\
+ w_v,&v\notin\tau.
+ \end{cases}
+\end{equation}
+All coordinates remain nonnegative and their sum stays equal to one. If $\mu(w)=0$, then $h_t(w)=w$. If $\mu(w)>0$, the support contains $\sigma$, so by freeness it is either $\sigma$ or $\tau$. The new support is contained in $\tau$, and the point therefore remains in $\real L$. At $t=1$, at least one coordinate on $\sigma$ is zero, so its support is no longer one of the two deleted faces. Every point of $\real{L'}$ has $\mu(w)=0$, since no remaining face contains $\sigma$. Finally, a minimum over a nonempty finite set of coordinates is continuous. Formula~\eqref{eq:collapse-flow} thus defines the required continuous homotopy, fixed on $\real{L'}$.
+\end{proof}
+
+\begin{lemma}[Complementary expansion]\label{lem:dual-collapse}
+Suppose $L\collapse L'$ by a free pair $(\sigma,\tau)$ and $V\notin L$. Then
+\[
+ (L')^*\collapse L^*
+\]
+by the free pair $(\tau^c,\sigma^c)$. In particular, $\real{L^*}\simeq\real{(L')^*}$.
+\end{lemma}
+\begin{proof}
+By the definition of the dual, $(L')^*$ is obtained from $L^*$ by adding exactly $\tau^c$ and $\sigma^c$. The first is nonempty since $\tau\ne V$, and the second is obtained from it by adding one vertex. If $A\supseteq\tau^c$ belongs to $(L')^*$, then $A^c\subseteq\tau$. Every subset of $\tau$ belonged to $L$. Therefore $A^c$ can fail to belong to $L'$ only if it equals $\sigma$ or $\tau$. This proves freeness. Apply Lemma~\ref{lem:geom-collapse}.
+\end{proof}
+
+\section{The structure of the dual complex}\label{sec:dual}
+
+For each vertex $c\in V$, define three triangles
+\begin{equation}\label{eq:tri-types}
+ P_c=\{c-1,c,c+1\},\quad
+ T^-_c=\{c-1,c,c+n\},\quad
+ T^+_c=\{c,c+1,c+n\}.
+\end{equation}
+Here ``triangle'' means a three-element simplex of $D$, not a graph-theoretic triangle. Define also
+\begin{equation}\label{eq:squares}
+ Q_i=\{i,i+1,i+n,i+n+1\},\qquad 0\leq i<n.
+\end{equation}
+
+\begin{lemma}[Graph structure]\label{lem:graph}
+For $n\geq4$, the following hold.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item $M_m$ is triangle-free. Every connected induced triple has a unique central vertex and is one of the triples in \eqref{eq:tri-types}.
+\item For a nonadjacent pair of distinct vertices $x,y$, the possible common neighbours are determined by the difference $y-x$. If $y-x\equiv 2$ or $-2$, the only common neighbour is respectively $x+1$ or $x-1$. If $y-x\equiv n+1$ or $n-1$, the two common neighbours are respectively $x+1,x+n$ or $x-1,x+n$. In all other cases there are no common neighbours.
+\item Every graph-theoretic four-cycle has vertex set $Q_i$ for a unique $0\leq i<n$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+The neighbours of $x$ are $x-1,x+1,x+n$. The differences between two of these neighbours are, up to sign, $2,n-1,n+1$; none is a graph-edge difference for $n\geq4$. This proves triangle-freeness. A connected induced triple in a triangle-free graph must be a path of length two, and its middle vertex determines two of the three neighbours in \eqref{eq:adj}. This yields exactly the three triples at that vertex.
+
+For (ii), two successive edges from $x$ have increments in $\{1,-1,n\}$. A two-edge path with distinct endpoints has total increment $2,-2,n+1$, or $n-1$. The increments giving $\pm2$ are $(1,1)$ and $(-1,-1)$, while those giving $n\pm1$ are $(n,\pm1)$ and $(\pm1,n)$. These four residues are distinct for $n\geq4$; the listed intermediate vertices follow.
+
+For (iii), a four-cycle cannot use zero opposite edges, since the rim is a cycle of length $m\geq8$. Consecutive opposite edges would return to the same vertex, so a simple four-cycle uses at most two opposite edges. Exactly one opposite edge would require three signed rim steps summing to $n$ modulo $2n$, which is impossible for $n\geq4$: such a sum is one of $-3,-1,1,3$. Thus there are two opposite edges, alternating with two rim edges. The signed rim steps must sum to zero, giving precisely the squares in \eqref{eq:squares}. Each square contains the two opposite rim edges indexed by $i$ and $i+n$; selecting the representative in $\{0,\ldots,n-1\}$ proves uniqueness.
+\end{proof}
+
+\begin{proposition}[Complete classification of faces]\label{prop:faces}
+The complex $D$ consists of the empty face, all singletons, all two-element subsets of $V$, the $6n$ triangles in \eqref{eq:tri-types}, and the $n$ four-vertex simplices $Q_i$. There are no faces of cardinality at least five.
+\end{proposition}
+\begin{proof}
+Equation~\eqref{eq:dual-def} gives the claim for cardinalities at most three. The triangles are distinct because their middle vertex is unique and the three choices of neighbour pair are distinct at each vertex.
+
+Suppose $S\in D$ with $r=\abs S\geq4$. Each $x\in S$ has at most one non-neighbour in $S\setminus\{x\}$; otherwise two such non-neighbours together with $x$ would form a disconnected induced triple. Hence every degree in $M_m[S]$ is at least $r-2$. For $r=4$, no vertex can have degree three, since its three neighbours would be pairwise nonadjacent by triangle-freeness. All degrees are therefore two. A simple triangle-free graph on four vertices with all degrees two is a four-cycle. Conversely every triple of vertices in a four-cycle induces a connected path, so every $Q_i$ is a face.
+
+For $r\geq5$, choose an edge $xy$ of $M_m[S]$, which exists by the degree bound. The two neighbour sets of $x$ and $y$ inside $S$ are disjoint by triangle-freeness. Their sizes sum to at least $2(r-2)>r$, a contradiction. This rules out all larger faces.
+\end{proof}
+
+\section{Explicit collapse of the dual to a residual graph}\label{sec:first-collapse}
+
+We next give the complete sequence of low-dimensional collapses, including the endpoint choices that determine the residual graph exactly. Let
+\[
+ A=\{1,\ldots,n\},\qquad B=\{0,n+1,\ldots,2n-1\}=V\setminus A.
+\]
+Both have cardinality $n$. In the following table, the first entry of a pair is the lower (free) face and the second is its unique strict coface. A row is executed before the next row.
+
+\begin{center}
+\small
+\begin{tabular}{@{}clll@{}}
+\toprule
+Stage & Index & Free face $\sigma$ & Upper face $\tau$ \\
+\midrule
+1 & $0\leq i<n$ & $T^-_{i+1}$ & $Q_i$\\
+2 & $c\in A$ & $\{c-1,c+1\}$ & $P_c$\\
+3a & $1\leq c<n$ & $\{c,c+1\}$ & $T^+_c$\\
+3b & $c=n$ & $\{0,n+1\}$ & $T^+_n$\\
+4 & $c\in B$ & $\{c-1,c+1\}$ & $P_c$\\
+5L & $c\in B$ & $\ell_c$ & $T^-_c$\\
+5R & $c\in B$ & $r_c$ & $T^+_c$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The last two families use the adjusted edges
+\begin{equation}\label{eq:adjusted}
+ \ell_c=\begin{cases}\{n,n+1\},&c=n+1,\\
+                        \{c-1,c+n\},&c\ne n+1,\end{cases}
+ \qquad
+ r_c=\begin{cases}\{0,1\},&c=0,\\
+                        \{c+1,c+n\},&c\ne0.\end{cases}
+\end{equation}
+In the last stage the two families may be interleaved, since all their pairs are already free before that stage starts.
+
+\begin{proposition}[Freeness of the entire schedule]\label{prop:schedule}
+Every pair in the table is an elementary free pair at its scheduled step. The process removes $n$ four-vertex faces, all $6n$ triangles, and exactly $5n$ distinct two-element faces, leaving all $2n$ vertices.
+\end{proposition}
+\begin{proof}
+\emph{Stage 1.} The triangle $T^-_{i+1}=\{i,i+1,i+n+1\}$ contains the rim edge $\{i,i+1\}$. By Lemma~\ref{lem:graph}(iii), that rim edge belongs to exactly one graph-theoretic square, namely $Q_i$. By Proposition~\ref{prop:faces}, there is no larger possible coface. Thus $T^-_{i+1}$ has the unique strict coface $Q_i$. Different indices give different upper and lower faces. All $n$ pairs can be removed, leaving a two-dimensional complex with precisely the triangles $P_c,T^+_c$ for $c\in A$ and $P_c,T^-_c,T^+_c$ for $c\in B$.
+
+\emph{Stage 2.} The endpoints $c-1,c+1$ are nonadjacent and, by Lemma~\ref{lem:graph}(ii), their only common neighbour is $c$. Any connected triple containing both must have its middle vertex at a common neighbour. Therefore their only triangular coface is $P_c$. All higher faces have already been removed. The pairs for $c\in A$ are free and distinct.
+
+\emph{Stage 3a.} At this point, the only surviving triangle centred at a vertex $c\in A$ is $T^+_c$. The pair $\{c,c+1\}$ is adjacent. A connected triple containing an adjacent pair in a triangle-free graph must have its centre at one of the pair's endpoints. For $1\leq c<n$, both endpoints lie in $A$. The triangle $T^+_c$ contains the pair, whereas $T^+_{c+1}$ does not contain $c$. Hence the only strict coface of the selected edge is $T^+_c$. These pairs are free even before any of the pairs of Stage~3a are removed.
+
+\emph{Stage 3b.} The remaining triangle with centre in $A$ is $T^+_n=\{n,n+1,0\}$. The pair $\{0,n+1\}$ is nonadjacent; its two common neighbours are $1$ and $n$. All triangles centred at $1$ have been deleted by now, so $T^+_n$ is its unique strict coface. This removes the last triangle centred in $A$.
+
+\emph{Stage 4.} The surviving triangles are exactly $P_c,T^-_c,T^+_c$ for $c\in B$. As in Stage~2, each edge $\{c-1,c+1\}$ has just one possible triangular coface, $P_c$. Removing those pairs leaves exactly $T^-_c,T^+_c$ for $c\in B$.
+
+\emph{Stage 5L.} If $c\ne n+1$, the endpoints $c-1,c+n$ are nonadjacent; their common neighbours are $c$ and $c+n-1$. For $c=0$, the second centre is $n-1\in A$. For $c=n+i$, $2\leq i\leq n-1$, it is $i-1\in A$. In either case every triangle at that second centre has been removed. Thus the sole strict coface of $\ell_c$ is $T^-_c$. For the exceptional centre $c=n+1$, the ordinary edge would have another possible centre $0\in B$. Instead use $\{n,n+1\}$. It is adjacent; all triangles at $n$ are gone, and at $n+1$ only $T^-_{n+1}$ contains it. This proves freeness also in the exceptional case.
+
+\emph{Stage 5R.} If $c\ne0$, the endpoints $c+1,c+n$ have common neighbours $c$ and $c+n+1$. For $c=n+i$, $1\leq i\leq n-1$, the latter is $i+1\in A$. Hence the only triangular coface is $T^+_c$. For $c=0$, choose the adjacent edge $\{0,1\}$ instead: the triangles centred at $1$ have disappeared, while $T^+_0$ is the only remaining triangle at $0$ that contains it. Thus all adjusted right pairs are free as well.
+
+For a stage (including the combined Stage~5), all listed upper faces are present at its start by the preceding description of the surviving triangles and tetrahedra. They are distinct by Proposition~\ref{prop:faces}. The lower faces are also distinct: a common lower face would have two distinct strict cofaces, contrary to the freeness just established. No lower face can equal an upper face of another pair in that stage, since their cardinalities differ. Thus no earlier pair within the stage deletes a face of a later pair. At each step the designated upper face is still present, and downward closure of the current complex implies that its lower face is still present as well, including after all preceding stages. Passing to a subcomplex introduces no new cofaces; hence the surviving pair remains free. Induction within each stage, and then over the stages, establishes the entire schedule.
+
+The number of triangle--tetrahedron pairs is $n$; the number of edge--triangle pairs is $n+n+n+2n=5n$. Hence all $6n$ triangles are deleted, and exactly $5n$ two-element faces disappear. No pair removes a singleton or the empty face. This proves the assertion.
+\end{proof}
+
+\begin{definition}[Residual graph]
+Let $H=H_n$ be the graph on $V$ whose edges are the two-element faces surviving Proposition~\ref{prop:schedule}. We also use $H$ for the associated one-dimensional simplicial complex, containing all singletons and the empty face. Its edge set is denoted by $E(H)$.
+\end{definition}
+
+\begin{proposition}[Exact residual edge predicate]\label{prop:residual}
+Let $0\leq u<v<2n$ be ordinary integer representatives. The pair $\{u,v\}$ is \emph{absent} from $E(H)$ exactly when at least one of the following holds:
+\begin{equation}\label{eq:deleted}
+\begin{aligned}
+ &v=u+2;\\
+ &v=u+(2n-2);\\
+ &v=u+1,\quad u\leq n;\\
+ &v=u+(n-1),\quad 2\leq u\leq n;\\
+ &v=u+(n+1),\quad u<n-1;\\
+ &u=0,\quad v=n-1.
+\end{aligned}
+\end{equation}
+By the distinct-pair count of Proposition~\ref{prop:schedule}, precisely $5n$ edges are absent. In particular,
+\begin{equation}\label{eq:Hcard}
+ \abs{E(H)}=\binom{2n}{2}-5n=2n^2-6n.
+\end{equation}
+\end{proposition}
+\begin{proof}
+All two-element subsets were originally faces of $D$. It remains to list the deleted lower faces from the schedule using increasing representatives, not modular differences. The following table accounts for every edge--triangle pair.
+\begin{center}
+\small
+\begin{tabular}{@{}p{.22\linewidth}p{.69\linewidth}@{}}
+\toprule
+Source & Removed unordered edges (in ordinary representatives)\\
+\midrule
+Stage 2 & $\{u,u+2\}$ for $0\leq u\leq n-1$.\\
+Stage 3a & $\{u,u+1\}$ for $1\leq u\leq n-1$.\\
+Stage 3b & $\{0,n+1\}$.\\
+Stage 4 & $\{u,u+2\}$ for $n\leq u\leq2n-3$, and $\{1,2n-1\},\{0,2n-2\}$.\\
+Stage 5L & $\{u,u+n-1\}$ for $2\leq u\leq n$, and $\{n,n+1\}$.\\
+Stage 5R & $\{u,u+n+1\}$ for $1\leq u\leq n-2$, and $\{0,1\},\{0,n-1\}$.\\
+\bottomrule
+\end{tabular}
+\end{center}
+For Stage~4, the two extra edges come from centres $0$ and $2n-1$. For Stage~5L, the endpoint $u=n$ is the ordinary edge at centre $0$ and the exceptional pair at centre $n+1$ is $\{n,n+1\}$. For Stage~5R, the endpoint $c=2n-1$ gives $\{0,n-1\}$ after reduction modulo $2n$. These observations account for the wraparound cases. Taking the union of the rows gives precisely \eqref{eq:deleted}, in both directions.
+
+The number of deleted edges is $5n$ by Proposition~\ref{prop:schedule}. Subtracting from the complete graph gives \eqref{eq:Hcard}.
+\end{proof}
+
+\begin{remark}[Endpoint correction]
+The pair $\{1,n\}$ is a surviving edge, whereas $\{n,n+1\}$ is deleted. Interchanging these two pairs would preserve the edge count but would change the graph and invalidate the particular rooted schedule used below. The exact edge predicate, not just its cardinality, is essential.
+\end{remark}
+
+\begin{corollary}\label{cor:KtoH}
+There is a homotopy equivalence $\real K\simeq\real{H^*}$.
+\end{corollary}
+\begin{proof}
+Proposition~\ref{prop:schedule} gives a finite collapse chain from $D$ to $H$. No complex in this chain contains $V$, because $D$ has no face of cardinality greater than four. Apply Lemma~\ref{lem:dual-collapse} to each step, then compose the resulting geometric homotopy equivalences. Use $D^*=K$.
+\end{proof}
+
+\section{A rooted spanning tree in the residual graph}\label{sec:tree}
+
+Set $a=n$. Unlike the modular formulas for the original graph, all numbers in this section are ordinary representatives. Inserting $a$ as either endpoint in \eqref{eq:deleted} shows that the vertices distinct from $a$ not adjacent to $a$ in $H$ are precisely
+\begin{equation}\label{eq:targets}
+ \mathcal U=\{n+1,n+2,2n-1,n-2,n-1\}.
+\end{equation}
+Indeed, the difference-two clauses give $n-2,n+2$; the difference-one clause gives $n-1,n+1$; the difference-$(n-1)$ clause gives $2n-1$ but not $1$. The remaining clauses cannot occur for a pair containing $n$, given their endpoint bounds. The five entries are distinct for every $n\geq4$.
+
+\begin{lemma}[Explicit rooted tree]\label{lem:tree}
+There is a spanning tree $T\subseteq H$ containing every edge of $H$ incident to $a=n$. In addition to these root edges, its edges are the five parent edges $\{u_j,p_j\}$ given in the following order:
+\begin{center}
+\begin{tabular}{@{}cllll@{}}
+\toprule
+$j$ & $u_j$ & $p_j$ if $n=4$ & $p_j$ if $n=5$ & $p_j$ if $n\geq6$\\
+\midrule
+1 & $n+1$ & $1$ & $1$ & $1$\\
+2 & $n+2$ & $n+1$ & $n+1$ & $n+1$\\
+3 & $2n-1$ & $0$ & $0$ & $0$\\
+4 & $n-2$ & $n+2$ & $0$ & $0$\\
+5 & $n-1$ & $2n-1$ & $n+2$ & $2$\\
+\bottomrule
+\end{tabular}
+\end{center}
+In each row, $p_j$ is either a root neighbour or one of the earlier $u_i$, $i<j$.
+\end{lemma}
+\begin{proof}
+The vertices $0$ and $1$ are root neighbours by \eqref{eq:deleted}; if $n\geq5$, so is $2$ (directly from \eqref{eq:targets}); the schedule uses $2$ as a parent only for $n\geq6$. The parent condition therefore follows from the table. We verify the five parent edges using the exact predicate \eqref{eq:deleted}.
+\begin{enumerate}[label=\textup{(\arabic*)}]
+\item The pair $\{1,n+1\}$ has difference $n$, not among the deleted differences, and is not the exceptional pair with endpoint zero.
+\item The pair $\{n+1,n+2\}$ has difference one but its smaller endpoint is greater than $n$.
+\item The pair $\{0,2n-1\}$ has difference $2n-1$, not among the deleted differences.
+\item If $n=4$, the pair is $\{2,6\}$, with difference four, and is retained. If $n\geq5$, the pair is $\{0,n-2\}$, whose difference $n-2$ is at least three and is distinct from all deleted differences. It is not $\{0,n-1\}$.
+\item If $n=4$, the pair is $\{3,7\}$, which is retained. If $n=5$, it is $\{4,7\}$, with difference three, which is retained. If $n\geq6$, it is $\{2,n-1\}$, with difference $n-3\geq3$, distinct from all deleted differences and not the exceptional pair.
+\end{enumerate}
+Thus every parent edge belongs to $H$. Begin with the star consisting of $a$ and its $2n-6$ neighbours, with edges joining them to $a$. It is a tree. Adjoining $u_j$ with a single edge to its parent attaches one new vertex at a time and cannot create a cycle. After the five attachments every vertex of $V$ belongs to the resulting tree. In particular,
+\begin{equation}\label{eq:Tcard}
+ \abs{E(T)}=(2n-6)+5=2n-1.
+\end{equation}
+\end{proof}
+
+\section{Collapse of the graph dual to a cone normal form}\label{sec:normal}
+
+Put $m=2n$ and $d=m-4$. For a graph $H$ regarded as a one-dimensional complex on all of $V$, the definition of the dual gives
+\begin{equation}\label{eq:Hdual}
+ S\in H^*\quad\Longleftrightarrow\quad
+ \abs{S^c}\geq3\quad\text{or}\quad
+ \bigl(\abs{S^c}=2\text{ and }S^c\notin E(H)\bigr).
+\end{equation}
+In particular every subset of size at most $m-3$ is a face, the only possible larger faces have size $m-2$, and no face has size exceeding $m-2$.
+
+For $u\ne a$ and for an unordered pair $e=\{u,v\}$ disjoint from $a$, define
+\begin{equation}\label{eq:high-faces}
+ \alpha_u=V\setminus\{a,u\},\qquad
+ \beta_e=V\setminus(\{a\}\cup e),\qquad
+ \gamma_e=V\setminus e.
+\end{equation}
+Thus $\abs{\alpha_u}=\abs{\gamma_e}=m-2$ and $\abs{\beta_e}=m-3$.
+
+\begin{lemma}[Cofaces of the root-free lower face]\label{lem:cofaces}
+The only possible strict cofaces of $\beta_e$ in $H^*$ are $\alpha_u,\alpha_v,\gamma_e$. They occur precisely under the respective conditions
+\[
+ \{a,u\}\notin E(H),\qquad \{a,v\}\notin E(H),\qquad e\notin E(H).
+\]
+\end{lemma}
+\begin{proof}
+By \eqref{eq:Hdual}, a strict coface of $\beta_e$ has size at most $m-2$ and so must be obtained by adding one of the three vertices in its complement, namely $a,u,v$. Adding $v$ gives $\alpha_u$, adding $u$ gives $\alpha_v$, and adding $a$ gives $\gamma_e$. Their complements are respectively $\{a,u\}$, $\{a,v\}$ and $e$. Apply \eqref{eq:Hdual} again.
+\end{proof}
+
+\begin{proposition}[First phase]\label{prop:phase1}
+In the order of Lemma~\ref{lem:tree}, perform the elementary collapses
+\begin{equation}\label{eq:phase1}
+ (\beta_{\{u_j,p_j\}},\alpha_{u_j}),\qquad 1\leq j\leq5.
+\end{equation}
+These remove exactly all root-free faces of cardinality $m-2$ and, among root-free faces of cardinality $m-3$, exactly those indexed by the five parent edges.
+\end{proposition}
+\begin{proof}
+At step $j$, $\alpha_{u_j}$ is an initial face because $u_j$ is a root non-neighbour. It has not been removed at an earlier step: upper faces at those steps have a different index and lower faces have smaller cardinality. Therefore $\beta_{\{u_j,p_j\}}\subset \alpha_{u_j}$ is still a face.
+
+Apply Lemma~\ref{lem:cofaces} to $e=\{u_j,p_j\}$. The competitor $\gamma_e$ is absent because $e\in E(H)$. The competitor $\alpha_{p_j}$ is absent either because $p_j$ is a root neighbour or because $p_j$ is an earlier processed vertex. The sole remaining strict coface is $\alpha_{u_j}$, which has exactly one more vertex. Since $m\geq8$, the lower face is nonempty. The pair is free. Induction over the five steps gives the first assertion.
+
+All root-free faces of cardinality $m-2$ are precisely the faces $\alpha_u$ with $u\in\mathcal U$ in \eqref{eq:targets}. Thus none survives. The lower faces are exactly those in \eqref{eq:phase1}; they are distinct because their complements recover their parent edges. No root-containing face is removed in this phase.
+\end{proof}
+
+\begin{proposition}[Second phase]\label{prop:phase2}
+For every two-element nonedge $e$ of $H$ with $a\notin e$, collapse the pair
+\begin{equation}\label{eq:phase2}
+ (\beta_e,\gamma_e).
+\end{equation}
+The pairs can be processed in any order. After both phases, the resulting complex $N$ has the following exact face description:
+\begin{equation}\label{eq:normal}
+ N=C\ \cup\ \{\beta_e:e\in E(H)\setminus E(T)\},
+ \qquad
+ C=\{S\subseteq V:\abs{S\setminus\{a\}}\leq d\}.
+\end{equation}
+The union here is a union of families of faces; in particular it contains the full boundary of every added simplex.
+\end{proposition}
+\begin{proof}
+For a root-free nonedge $e$, $\gamma_e$ is a face by \eqref{eq:Hdual}. It contains $a$, so Phase I did not remove it. Different indices give different upper faces, and no earlier Phase II lower face has the same cardinality. Hence at its step the upper face still exists, and so does $\beta_e$. Both competitors $\alpha_u,\alpha_v$ in Lemma~\ref{lem:cofaces} are now absent. Thus $\gamma_e$ is the unique strict coface of $\beta_e$ and the indicated pair is free. This proves that all such pairs are valid.
+
+To identify the survivors, first note that every face of cardinality at most $m-4=d$ remains, since every removed face has at least $m-3$ vertices. Every face of cardinality $m-3$ containing $a$ remains as well: all removed lower faces avoid the root. No face of cardinality $m-2$ remains. Those avoiding the root were removed in Phase I, and those containing it have the form $\gamma_e$ for a root-free nonedge and were removed in Phase II.
+
+A root-free face of cardinality $m-3$ is uniquely $\beta_e$ for some two-element $e\subseteq V\setminus\{a\}$. It was removed in Phase I exactly when $e$ is a parent edge, and in Phase II exactly when $e$ is a nonedge of $H$. Thus it survives exactly for a root-free edge of $H$ not in the parent list. Since $T$ contains every root edge and exactly the parent edges in addition, the surviving index set is $E(H)\setminus E(T)$. Combining these descriptions yields \eqref{eq:normal}.
+\end{proof}
+
+\begin{corollary}[Number and dimension of critical simplices]\label{cor:critical}
+The core $C$ is a cone with apex $a$ on the full $(d-1)$-skeleton on $V\setminus\{a\}$. Each $F=\beta_e$ with $e\in E(H)\setminus E(T)$ has cardinality $d+1=2n-3$, does not belong to $C$, and has every proper face in $C$. Distinct indices give distinct critical faces. Their number is
+\begin{equation}\label{eq:count}
+ k=\abs{E(H)\setminus E(T)}
+ =\binom{2n}{2}-5n-(2n-1)=2n^2-8n+1.
+\end{equation}
+Moreover $\real K\simeq\real N$.
+\end{corollary}
+\begin{proof}
+The defining inequality for $C$ is unchanged by adjoining $a$, proving the cone property and the stated skeleton description. The critical faces omit $a$ and have $m-3=d+1$ vertices, whereas their proper faces have at most $d$ vertices. Distinct root-free edges are recovered from $V\setminus \beta_e$ by removing $a$, so the indexing is injective. Formula~\eqref{eq:count} follows from \eqref{eq:Hcard} and \eqref{eq:Tcard}. The homotopy equivalence follows by composing Corollary~\ref{cor:KtoH} with the geometric realizations of the collapses in Propositions~\ref{prop:phase1} and \ref{prop:phase2}, using Lemma~\ref{lem:geom-collapse}.
+\end{proof}
+
+\section{From the normal form to the wedge}\label{sec:short-topology}
+
+Put $X=\real N$, $A_C=\real C$, and let $\mathcal F$ be the family of critical faces indexed by $E(H)\setminus E(T)$. By Corollary~\ref{cor:critical}, $X$ is a finite CW complex with nonempty contractible subcomplex $A_C$ (a cone), and the remaining cells are exactly the $k$ open $d$-simplices with $d=2n-4$ and $k=2n^2-8n+1$. Every boundary lies in $A_C$.
+
+\begin{proposition}\label{prop:short-quotient}
+The quotient map $X\to X/A_C$ is a homotopy equivalence, and
+\[
+ X/A_C\cong\bigvee_{j=1}^{k}S^d.
+\]
+\end{proposition}
+\begin{proof}
+The pair $(X,A_C)$ is a CW pair, since $C$ is a simplicial subcomplex of $N$. The cone contraction fixes its apex, so $A_C$ is contractible. Hatcher~\cite[Proposition~0.17]{Hatcher2002} therefore implies that the quotient map is a homotopy equivalence.
+
+For each $F\in\mathcal F$, the closed simplex $\Delta_F$ meets $A_C$ precisely in $\partial\Delta_F$, and distinct such simplices intersect only in $A_C$: their intersection is a simplex on a proper common face (or is empty). Thus the quotient maps induce a continuous map from the finite wedge of the spaces $\Delta_F/\partial\Delta_F$ to $X/A_C$. It is surjective because these simplices and $A_C$ cover $X$, and injective because each interior survives without identifications and different interiors are disjoint. The source is compact, and the target is Hausdorff since $X$ is compact Hausdorff and $A_C$ closed. Hence this continuous bijection is a homeomorphism. Each $\Delta_F/\partial\Delta_F$ is homeomorphic to the standard $d$-sphere by Lemma~\ref{lem:simplex-sphere}, after relabeling the vertices of $F$. This proves the formula.
+\end{proof}
+
+The explicit extensions and coordinate homeomorphisms used in the Lean implementation are retained in Appendices~\ref{sec:quotient} and~\ref{sec:wedge}; they provide a direct alternative to the standard CW argument.
+
+\section{Proof of the main theorem and consequences}\label{sec:proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Corollary~\ref{cor:critical} gives the homotopy equivalence $\real K\simeq\real N=X$ by composing the explicit dual expansions and graph-dual collapses. Proposition~\ref{prop:short-quotient} gives $X\simeq X/A_C$ and identifies the latter quotient with a wedge of exactly $k=2n^2-8n+1$ standard $d$-spheres, with $d=2n-4$. Composing these two homotopy equivalences with the final homeomorphism proves \eqref{eq:main} for every integer $n\geq4$.
+\end{proof}
+
+\begin{corollary}[Reduced integral homology]\label{cor:homology}
+For every integer $n\geq4$ and every $j\geq0$,
+\[
+ \widetilde H_j(\real{\Delta_3(M_{2n})};\ZZ)\cong
+ \begin{cases}
+ \ZZ^{\,2n^2-8n+1},&j=2n-4,\\
+ 0,&j\ne2n-4.
+ \end{cases}
+\]
+In particular the integral homology has no torsion, and the space is path connected and $(2n-5)$-connected.
+\end{corollary}
+\begin{proof}
+By Theorem~\ref{thm:main}, the space has the homotopy type of a finite wedge of $d$-spheres with $d=2n-4\geq4$. This wedge has a CW structure with one $0$-cell and $k$ cells in degree $d$, and no other cells. Its reduced cellular chain complex has $\ZZ^k$ in degree $d$ and zero in all other degrees, giving the homology formula. It is path connected; by cellular approximation, every based map from a sphere of dimension less than $d$ is null-homotopic. Connectivity and homology are homotopy invariants. See, for example, \cite{Hatcher2002} for these standard facts about CW complexes.
+\end{proof}
+
+\begin{corollary}[Euler characteristic]
+For every $n\geq4$,
+\[
+ \chi(\real{\Delta_3(M_{2n})})=1+(2n^2-8n+1)=2n^2-8n+2.
+\]
+\end{corollary}
+\begin{proof}
+The wedge has one $0$-cell and $k$ cells in the even dimension $d=2n-4$. Its Euler characteristic is therefore $1+k$. Euler characteristic is invariant under homotopy equivalence of finite CW complexes.
+\end{proof}
+
+\begin{remark}[Smallest admissible case]
+For $n=4$, the residual graph has eight edges:
+\[
+ \{0,4\},\{0,7\},\{1,4\},\{1,5\},\{2,6\},\{3,7\},\{5,6\},\{6,7\}.
+\]
+The root is $4$ and the tree of Lemma~\ref{lem:tree} consists of all these edges except $\{6,7\}$. There is one critical face, $V\setminus\{4,6,7\}=\{0,1,2,3,5\}$, of dimension four. Thus $\real{\Delta_3(M_8)}\simeq S^4$. This illustrates the construction, not a substitute for the uniform proof. Further specializations of the formula are:
+\begin{center}
+\begin{tabular}{@{}rrrl@{}}
+\toprule
+$n$ & $k$ & $d$ & Homotopy type\\
+\midrule
+4 & 1 & 4 & $S^4$\\
+5 & 11 & 6 & $\bigvee_{11} S^6$\\
+6 & 25 & 8 & $\bigvee_{25} S^8$\\
+7 & 43 & 10 & $\bigvee_{43} S^{10}$\\
+8 & 65 & 12 & $\bigvee_{65} S^{12}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{remark}
+
+\appendix
+\section{Explicit homotopy equivalence with the cone quotient}\label{sec:quotient}
+
+Section~7 establishes the quotient equivalence using Hatcher's theorem for CW pairs. Here we give an independent constructive proof of the same transition, without invoking the homotopy extension property for CW pairs. The explicit homotopy agrees with the construction used in the Lean formalization.
+
+Let $\mathcal F=\{\beta_e:e\in E(H)\setminus E(T)\}$ denote the critical family, $X=\real N$, and $A_C=\real C$. All $F\in\mathcal F$ have the same cardinality $s=d+1$. If $w\in X\setminus A_C$, its support is exactly one $F\in\mathcal F$, by \eqref{eq:normal}. Thus
+\begin{equation}\label{eq:partition}
+ X=A_C\ \sqcup\ \bigsqcup_{F\in\mathcal F}\relint\Delta_F.
+\end{equation}
+The subset $A_C$ is nonempty, compact and closed in $X$, by finiteness and the barycentric realization. Write $e_a$ for the barycentric vertex supported at $a$.
+
+\begin{lemma}[An extended cone contraction]\label{lem:extension}
+There is a continuous map $h:[0,1]\times X\to X$ with
+\[
+ h(0,w)=w,\qquad h(t,w)=(1-t)w+t e_a\quad(w\in A_C).
+\]
+In particular $h(t,A_C)\subseteq A_C$ for every $t$ and $h(1,A_C)=\{e_a\}$.
+\end{lemma}
+\begin{proof}
+For $t\in[0,1]$ and $w\in X$, define the continuous scalar and coordinate functions
+\begin{align}
+ \delta_F(t,w)&=\min\left\{\min_{v\in F}w_v,\frac{t}{2s}\right\},\label{eq:delta}\\
+ b_v(t,w)&=\sum_{F\in\mathcal F,\ v\in F}\delta_F(t,w),\\
+ r(t,w)&=\sum_{v\in V}b_v(t,w).
+\end{align}
+If $w\in A_C$, no critical face is contained in its support, because $C$ is downward closed and excludes every critical face. Hence every inner minimum is zero and $b_v=r=0$. If $w\in\relint\Delta_F$ for a critical $F$, then each $G\in\mathcal F$ different from $F$ contains a vertex outside $F$, since distinct critical faces have equal size. Hence only the summand indexed by $F$ can be nonzero, and
+\[
+ b_v=\begin{cases}\delta_F,&v\in F,\\0,&v\notin F,\end{cases}
+ \qquad r=s\delta_F.
+\]
+In both cases, $0\leq r\leq t/2\leq1/2$ and $0\leq b_v\leq w_v$. Define
+\begin{equation}\label{eq:normalize}
+ y_v(t,w)=\frac{w_v-b_v(t,w)}{1-r(t,w)},\qquad
+ \lambda(t,w)=t-2r(t,w).
+\end{equation}
+The denominator is at least $1/2$, the coordinates of $y$ are nonnegative with sum one, and $0\leq\lambda\leq1$. We claim the required homotopy is
+\begin{equation}\label{eq:extended-flow}
+ h(t,w)=(1-\lambda(t,w))y(t,w)+\lambda(t,w)e_a.
+\end{equation}
+For $w\in A_C$, we have $y=w$ and $\lambda=t$. Since $C$ is a cone, adjoining $a$ to any face of $C$ gives a face of $C$. Thus \eqref{eq:extended-flow} lies in $A_C$ and agrees with the cone contraction.
+
+Now let $w\in\relint\Delta_F$. Write $\mu=\min_{v\in F}w_v$. If $t/(2s)\leq\mu$, then $\delta_F=t/(2s)$, so $r=t/2$ and $\lambda=0$. In this case $h=y\in\Delta_F$. If $t/(2s)>\mu$, then $\delta_F=\mu$. Choose $v_0\in F$ with $w_{v_0}=\mu$, which exists since $F$ is finite and nonempty. Then $b_{v_0}=\mu$ and $y_{v_0}=0$. For $v\notin F$ we have $w_v=b_v=0$, so $y_v=0$. Consequently $S=\supp(y)\subseteq F\setminus\{v_0\}$ and $\abs{S}\leq s-1=d$. In particular $\abs{S\setminus\{a\}}\leq d$, so $S\in C$ by the explicit description \eqref{eq:normal} (equivalently, Corollary~\ref{cor:critical}). Since $y$ has nonnegative coordinates summing to one, this gives $y\in A_C$. The support of $(1-\lambda)y+\lambda e_a$ is contained in $S\cup\{a\}\in C$ by the cone property. Downward closure then shows that the entire segment from $y$ to $e_a$ lies in $A_C$. This proves that $h$ maps to $X$ in all cases, including equality in the first branch.
+
+Continuity follows from the finite minima and finite sums in \eqref{eq:delta}--\eqref{eq:normalize}, the positive denominator, and the affine expression \eqref{eq:extended-flow}. This is a single global formula, so compatibility along common simplex boundaries requires no extra gluing assumption. At $t=0$, all $\delta_F$ are zero and $h(0,w)=w$. The remaining endpoint and core properties follow from the first case.
+\end{proof}
+
+\begin{proposition}[Homotopy equivalence of the quotient]\label{prop:quotient}
+The quotient map $q:X\to X/A_C$ collapsing all of $A_C$ to one point is a homotopy equivalence.
+\end{proposition}
+\begin{proof}
+The quotient identifies $w,w'$ precisely when $w=w'$ or both lie in $A_C$. As $X$ is compact Hausdorff and $A_C$ is closed, the quotient is compact Hausdorff. Indeed, collapsing a closed subset of a compact Hausdorff space gives a compact Hausdorff quotient (the equivalence relation is the closed set consisting of the diagonal together with $A_C\times A_C$).
+
+Let $h$ be the homotopy of Lemma~\ref{lem:extension}. Since $h(1,\cdot)$ is constant on $A_C$, the formula $g(q(w))=h(1,w)$ defines a well-defined continuous map $g:X/A_C\to X$ by the quotient property. The homotopy $h$ gives $\operatorname{id}_X\simeq gq$.
+
+Because $h(t,A_C)\subseteq A_C$ for every $t$, the formula
+\[
+ \overline h(t,q(w))=q(h(t,w))
+\]
+is well-defined. The map $q$ is a continuous surjection from the compact space $X$ to the Hausdorff space $X/A_C$, hence is closed. More explicitly, the product map $p=\operatorname{id}_{[0,1]}\times q$ is itself continuous and surjective. Its domain $[0,1]\times X$ is compact and its codomain $[0,1]\times(X/A_C)$ is Hausdorff. For any closed subset $J$ of its domain, $J$ is compact, so $p(J)$ is compact and therefore closed in the codomain. Thus $p$ is a closed surjection and hence a quotient map. Therefore $\overline h$ is continuous and gives a homotopy from $\operatorname{id}_{X/A_C}$ to $qg$. Thus $q$ and $g$ are homotopy inverses.
+\end{proof}
+
+\section{Identification with a wedge of standard spheres}\label{sec:wedge}
+
+\begin{lemma}[Quotient as one-point compactification]\label{lem:onepoint}
+Let $Y$ be a compact Hausdorff space and let $B\subseteq Y$ be nonempty and closed. Then the quotient $Y/B$ is homeomorphic to the one-point compactification $\onept{Y\setminus B}$ of the open complement (with an added isolated point if the complement is compact).
+\end{lemma}
+\begin{proof}
+The open subspace $Y\setminus B$ is locally compact Hausdorff. Its one-point compactification adds a point $\infty$, with neighbourhoods of $\infty$ the complements of compact closed subsets of $Y\setminus B$. Map each point outside $B$ to itself and every point of $B$ to $\infty$. An open set not containing $\infty$ pulls back to an open set of $Y$, since $Y\setminus B$ is open. If $O$ is an open neighbourhood of $\infty$, write $O=\{\infty\}\cup((Y\setminus B)\setminus J)$, where $J\subseteq Y\setminus B$ is compact in the subspace topology. The inclusion $Y\setminus B\hookrightarrow Y$ is continuous, so $J$ is also compact in $Y$, hence closed in the Hausdorff space $Y$. The preimage of $O$ is exactly $Y\setminus J$, which is open in $Y$. Thus preimages of all open sets are open, and the map is continuous. Its fibres are exactly the quotient classes for $Y/B$, and it is onto by nonemptiness of $B$. It induces a continuous bijection from the compact quotient to the Hausdorff one-point compactification, which is therefore a homeomorphism.
+\end{proof}
+
+\begin{lemma}[A simplex modulo its boundary]\label{lem:simplex-sphere}
+Let $d\geq1$. The quotient of a closed standard $d$-simplex by its boundary is homeomorphic to $S^d$. Equivalently, the one-point compactification of its relative interior is homeomorphic to $S^d$.
+\end{lemma}
+\begin{proof}
+Write the closed standard simplex as
+\[
+ \Delta^d=\{(w_0,\ldots,w_d)\in\RR^{d+1}:w_i\geq0,\ \textstyle\sum_i w_i=1\}.
+\]
+The boundary is the nonempty closed subset where at least one coordinate is zero. The relative interior $I_d$ consists of points with all coordinates strictly positive. Define a coordinate map $\phi:I_d\to\RR^d$ by
+\begin{equation}\label{eq:log-chart}
+ \phi(w)_i=\log(w_i/w_0),\qquad 1\leq i\leq d.
+\end{equation}
+For $z\in\RR^d$, put $Z(z)=1+\sum_{i=1}^d\exp(z_i)$ and define
+\begin{equation}\label{eq:exp-chart}
+ \psi(z)_0=Z(z)^{-1},\qquad \psi(z)_i=\exp(z_i)Z(z)^{-1}\quad(1\leq i\leq d).
+\end{equation}
+All coordinates of $\psi(z)$ are positive and sum to one. The quotient of its $i$th coordinate by its zeroth coordinate is $\exp(z_i)$, giving $\phi\psi(z)=z$. For $w\in I_d$,
+\[
+ Z(\phi(w))=1+\sum_{i=1}^d w_i/w_0=1/w_0,
+\]
+so $\psi\phi(w)=w$. Both maps are continuous by positivity of the denominators and continuity of logarithm and exponential. Hence $I_d\cong\RR^d$.
+
+A homeomorphism preserves compact subsets in both directions, so it extends to a homeomorphism of one-point compactifications sending infinity to infinity. The one-point compactification of $\RR^d$ is homeomorphic to the standard unit sphere. An explicit map is the inverse stereographic projection
+\begin{equation}\label{eq:stereo}
+ z\longmapsto \left(\frac{2z}{1+\|z\|^2},
+            \frac{\|z\|^2-1}{1+\|z\|^2}\right),
+ \qquad \infty\longmapsto (0,\ldots,0,1).
+\end{equation}
+For finite $z$, the image has norm one and is not the north pole. The inverse on its complement is $(x,y)\mapsto x/(1-y)$. As $\|z\|\to\infty$ the displayed image tends to the north pole, so the extended map is continuous at infinity; closed balls in $\RR^d$ are compact and give precisely the required neighbourhood control. The extended bijection is a homeomorphism by compactness and Hausdorffness. Applying Lemma~\ref{lem:onepoint} to $(\Delta^d,\partial\Delta^d)$ proves the quotient assertion.
+\end{proof}
+
+\begin{proposition}[Topological disjoint union of cell interiors]\label{prop:partition}
+There is a homeomorphism
+\begin{equation}\label{eq:open-disjoint}
+ X\setminus A_C\cong\bigsqcup_{F\in\mathcal F} I_d.
+\end{equation}
+The right side is a topological disjoint union, not just a disjoint union of sets.
+\end{proposition}
+\begin{proof}
+For $F\in\mathcal F$, its relative interior in $X$ is exactly the set defined by the simultaneous strict inequalities $w_v>0$ for every $v\in F$. Indeed, these inequalities imply that $\supp(w)$ contains $F$. No larger face containing $F$ belongs to $N$ by \eqref{eq:normal}; hence the support must equal $F$. This set is open in $X$, since it is a finite intersection of inverse images of the open ray $(0,\infty)$ under continuous coordinate projections. By \eqref{eq:partition}, the complement $X\setminus A_C$ is the union of these pairwise disjoint open sets. Their inclusions therefore give a homeomorphism from their topological disjoint union to $X\setminus A_C$. For each $F$, choose a bijection $\{0,\ldots,d\}\to F$. Coordinate restriction in this order, with zero coordinates outside $F$ for its inverse, gives a homeomorphism $\relint\Delta_F\cong I_d$. This yields \eqref{eq:open-disjoint}.
+\end{proof}
+
+\begin{lemma}[Compactified finite union and wedge]\label{lem:wedge}
+Let $k\geq1$ and $d\geq1$. Then
+\begin{equation}\label{eq:union-wedge}
+ \left(\bigsqcup_{j=1}^{k} I_d\right)^+
+ \cong \bigvee_{j=1}^{k} S^d.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Let $Z=\bigsqcup_{j=1}^k I_d$. The finite disjoint union is locally compact Hausdorff, and each component is both open and closed. For each $j$, choose the homeomorphism $\theta_j:I_d^+\to S^d$ from Lemma~\ref{lem:simplex-sphere}, with base point $b_j=\theta_j(\infty)$. Let $Y=\bigsqcup_{j=1}^k S^d$ and let $B$ be the set of these $k$ distinguished base points. Because the union is finite, $Y$ is compact Hausdorff; the finite set $B$ is nonempty and closed. The restrictions $\theta_j|_{I_d}$ give a homeomorphism $Z\cong Y\setminus B$. By extension to one-point compactifications and Lemma~\ref{lem:onepoint},
+\[
+ Z^+\cong (Y\setminus B)^+\cong Y/B.
+\]
+The quotient $Y/B$, with the quotient topology, is the definition of the finite wedge of the based standard spheres. In particular no points other than the base points are identified. This proves the claim.
+\end{proof}
+
+\begin{proposition}[The normal form quotient]\label{prop:quotient-wedge}
+With $d=2n-4$ and $k=2n^2-8n+1$, there is a homeomorphism
+\[
+ X/A_C\cong\bigvee_{j=1}^k S^d.
+\]
+\end{proposition}
+\begin{proof}
+By Corollary~\ref{cor:critical}, the critical family has exactly $k$ elements and $d\geq4$. Also $k=2n(n-4)+1\geq1$. Use Lemma~\ref{lem:onepoint} for the nonempty closed cone $A_C$, Proposition~\ref{prop:partition}, and a bijection between $\mathcal F$ and $\{1,\ldots,k\}$, to obtain
+\[
+ X/A_C\cong (X\setminus A_C)^+\cong
+ \left(\bigsqcup_{j=1}^k I_d\right)^+.
+\]
+Lemma~\ref{lem:wedge} gives the asserted homeomorphism.
+\end{proof}
+
+\section{Correspondence with the Lean 4 formalization}\label{sec:lean}
+
+For clarity, the formal predicate \texttt{IsDisconnectedTriple} requires three distinct vertices and at least one of the three vertices to be nonadjacent to both others. On three vertices this is equivalent to disconnectedness. The predicate \texttt{IsCutFace} requires such a triple disjoint from the given face; the field \texttt{mobiusCutComplex.IsFace} is precisely this predicate. The adjacency definition lists the two ordinary rim increments, the two wraparound cases, and the two antipodal increments, with the redundant condition $n\geq2$. On $n\geq4$ these are exactly \eqref{eq:adj}. Thus the formal source complex agrees with \eqref{eq:cut} rather than a clique or total cut complex.
+
+The accompanying formal project, \texttt{MobiusTopology}, uses the finite vertex type \texttt{Fin (2*n)}, the adjacency and isolated-triple predicates from \texttt{Graph.lean} and \texttt{CutComplex.lean}, and barycentric realizations with their subspace topology. The terminal object is a genuine \texttt{ContinuousMap.HomotopyEquiv}; the target \texttt{C644Wedge} is the quotient of a finite disjoint union of Euclidean unit spheres identifying their designated base points. The use of the combinatorial Alexander dual here concerns actual simplicial expansions and collapses; the proof of Theorem~\ref{thm:main} does not need to infer a homotopy equivalence from the integral homology formula or invoke general Hurewicz or Whitehead theorems.
+
+\subsection*{Main formal statement}
+The following declaration is reproduced in equivalent ASCII Lean syntax from the archived source file \texttt{StageC\_C7\_FinalTheorem.lean}. The final proposition in the namespace \texttt{MobiusTopology.StageC} is:
+\begin{verbatim}
+theorem mobiusCut3_homotopy_type (n : Nat) (hn : 4 <= n) :
+    Nonempty (ContinuousMap.HomotopyEquiv
+      (RealizedComplex n (mobiusCutComplex n hn))
+      (C644Wedge (2*n*n-8*n+1) (2*n-4))) :=
+  Nonempty.intro (mobiusCut3HomotopyEquiv n hn)
+\end{verbatim}
+Here \texttt{Nonempty} asserts the existence of a homotopy equivalence. The object itself is constructed by \texttt{mobiusCut3HomotopyEquiv}. The code uses natural-number arithmetic for the number and dimension of the spheres; the inequalities $2n^2\geq8n$ and $2n\geq4$ for $n\geq4$ ensure that neither subtraction truncates, and both expressions agree with the corresponding nonnegative integer formulas above.
+
+\subsection*{Proof correspondence}
+The following map records the principal declarations implementing the mathematical transitions in this document. Some routine combinatorial and topological arguments are reorganized in the written proof for readability, without changing the construction or its endpoints.
+
+\begin{center}
+\small
+\begin{tabular}{@{}p{.30\linewidth}p{.65\linewidth}@{}}
+\toprule
+Mathematical step & Principal formal declaration(s)\\
+\midrule
+Dual collapse and graph & \texttt{fifthStage\_dual\_to\_graph\_chain},\newline
+\texttt{stageFiveDeletedEdges\_ordered\_corrected},\newline
+\texttt{actualResidual\_eq\_corrected}\\[3pt]
+Normal form and count & \texttt{correctedResidual\_normal\_form},\newline
+\texttt{correctedNormalForm\_critical\_count},\newline
+\texttt{correctedNormalForm\_dimension}, \texttt{c5\_final}\\[3pt]
+Geometric reduction & \texttt{c61\_general\_deformation},\newline
+\texttt{c611\_dual\_step}, \texttt{c61\_final\_equiv}\\[3pt]
+Cone quotient & \texttt{c622\_extension}, \texttt{c62\_final}\\[3pt]
+Simplex and sphere & \texttt{c63\_interiorHomeomorph},\newline
+\texttt{c63\_interiorCompactificationSphere},\newline
+\texttt{c63\_final}\\[3pt]
+Wedge identification & \texttt{c64\_quotientCells}, \texttt{c644\_wedgeHomeo},\newline
+\texttt{c64\_final}\\[3pt]
+Main theorem & \texttt{mobiusCut3HomotopyEquiv},\newline
+\texttt{mobiusCut3\_homotopy\_type}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The assembly is in \texttt{StageC\_C7\_FinalTheorem.lean}, which composes \texttt{c61\_final\_equiv}, \texttt{c62\_final}, and the homotopy equivalence induced by the homeomorphism \texttt{c64\_final}. The verification entry point in \texttt{Solution.lean} states the same proposition under the fully qualified name
+\begin{center}\small\texttt{MobiusTopology.StageC.principia\_mobius\_cut3}.\end{center}
+
+\subsection*{Reproducibility and verification scope}
+The recorded toolchain is Lean \texttt{v4.36.0-rc2}, with mathlib at commit
+\begin{center}
+\small\texttt{9d581dfff2e41de989072ea63abf3daf69311520}.
+\end{center}
+The author reports successful builds of the mathematical project, \texttt{Challenge.lean} and \texttt{Solution.lean} on Windows and Linux, and two successful local Comparator runs. The reported transitive axiom output for the main theorem and the contest solution contains only
+\begin{verbatim}
+[propext, Classical.choice, Quot.sound]
+\end{verbatim}
+No \texttt{sorryAx} is reported in those proof dependencies. A deliberate statement placeholder in \texttt{Challenge.lean} is not part of the solution proof. The current challenge file imports proof-bearing definition modules; an isolated statement-only interface and hosted competition verification remain separate packaging checks. Neither external peer review nor scientific priority is claimed by the local verification results. The homology and connectivity consequences in Section~\ref{sec:proof} are mathematical corollaries of the main theorem; they are not asserted to be separate Comparator targets here.
+
+\section*{Authorship and acknowledgement}
+Murad Abdullayev is the author of the mathematical proof. OpenAI ChatGPT (GPT-6.2) assisted with the implementation and debugging of the Lean code and with preparation of this mathematical exposition. The author directed the formalization and executed the local verification. The formal development uses the Lean 4 theorem prover and its mathlib library~\cite{Mathlib}.
+
+\begin{thebibliography}{9}
+\bibitem{Bayer2024}
+M.~Bayer, M.~Denker, M.~Jeli\'c Milutinovi\'c, R.~Rowlands, S.~Sundaram, and L.~Xue,
+\emph{Topology of cut complexes of graphs},
+SIAM J. Discrete Math. \textbf{38} (2024), 1630--1675.
+\href{https://doi.org/10.1137/23M1569034}{doi:10.1137/23M1569034}.
+\bibitem{Bayer2025}
+M.~Bayer, M.~Denker, M.~Jeli\'c Milutinovi\'c, S.~Sundaram, and L.~Xue,
+\emph{Topology of cut complexes II}, SIAM J. Discrete Math. \textbf{39} (2025), no.~2, 1123--1157.
+\href{https://doi.org/10.1137/24M1676077}{doi:10.1137/24M1676077}.
+\bibitem{ChauhanShukla2026}
+P.~Chauhan and S.~Shukla, \emph{Shellability of $3$-cut complexes of powers of cycle graphs}, preprint (2026), \href{https://arxiv.org/abs/2603.23155v1}{arXiv:2603.23155v1}.
+\bibitem{AgarwalBasak2026}
+A.~Agarwal and B.~Basak, \emph{The homotopy types of the independence and perfect matching complex of M\"obius ladder graph}, preprint (2026), \href{https://arxiv.org/abs/2608.30601v1}{arXiv:2608.30601v1}.
+\bibitem{Hatcher2002}
+A.~Hatcher, \emph{Algebraic Topology}, Cambridge University Press, Cambridge, 2002.
+\bibitem{Mathlib}
+The mathlib community, \emph{mathlib4}, Lean 4 mathematical library.\newline
+\url{https://github.com/leanprover-community/mathlib4}.
+\end{thebibliography}
+\end{document}
